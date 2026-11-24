@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getOrCreateUser } from '@/lib/user';
-import { levelForXp, XP_PER_CORRECT_SIGN } from '@/lib/gamification';
+import { levelForXp } from '@/lib/gamification';
 import { apiError, withErrorHandling } from '@/lib/api';
 import { displayName, leaderboardUserWhere, publicUserSelect } from '@/lib/community';
 
@@ -13,8 +13,9 @@ const LIMIT = 25;
 /**
  * Leaderboard.
  * - scope=global: lifetime XP.
- * - scope=weekly: XP from correct signs in the last 7 days (correct attempts ×
- *   XP_PER_CORRECT_SIGN; mastery and achievement bonuses are lifetime-only).
+ * - scope=weekly: XP that signs actually paid in the last 7 days (base plus
+ *   first-mastery bonus, after the repeat cooldown and daily cap). Achievement
+ *   and challenge bonuses are lifetime-only.
  */
 export const GET = withErrorHandling('leaderboard', async (request: Request) => {
   const user = await getOrCreateUser();
@@ -31,9 +32,9 @@ export const GET = withErrorHandling('leaderboard', async (request: Request) => 
     const since = new Date(Date.now() - 7 * 86_400_000);
     const grouped = await prisma.recognitionAttempt.groupBy({
       by: ['userId'],
-      where: { correct: true, createdAt: { gte: since }, user: where },
-      _count: { _all: true },
-      orderBy: { _count: { userId: 'desc' } },
+      where: { xpAwarded: { gt: 0 }, createdAt: { gte: since }, user: where },
+      _sum: { xpAwarded: true },
+      orderBy: { _sum: { xpAwarded: 'desc' } },
       take: LIMIT,
     });
     const users = await prisma.user.findMany({
@@ -49,11 +50,10 @@ export const GET = withErrorHandling('leaderboard', async (request: Request) => 
         id: u.id,
         name: displayName(u),
         username: u.username,
-        points: g._count._all * XP_PER_CORRECT_SIGN,
+        points: g._sum.xpAwarded ?? 0,
         level: levelForXp(u.xp),
         streakDays: u.streakDays,
         avatarId: u.avatarId,
-        isDemo: u.isDemo,
         isCurrentUser: u.id === user.id,
       }];
     });
@@ -75,7 +75,6 @@ export const GET = withErrorHandling('leaderboard', async (request: Request) => 
     level: levelForXp(u.xp),
     streakDays: u.streakDays,
     avatarId: u.avatarId,
-    isDemo: u.isDemo,
     isCurrentUser: u.id === user.id,
   }));
 
@@ -93,7 +92,6 @@ export const GET = withErrorHandling('leaderboard', async (request: Request) => 
       level: levelForXp(user.xp),
       streakDays: user.streakDays,
       avatarId: user.avatarId,
-      isDemo: user.isDemo,
       isCurrentUser: true,
     };
   }

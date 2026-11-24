@@ -1,11 +1,13 @@
 import Link from "next/link";
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "About · Sanjog",
-  description: "Why Sanjog exists, how it started and how it works.",
-};
+export const metadata = pageMetadata({
+  title: "About",
+  description: "Why Sanjog exists, how it started and how it works: free fingerspelling practice with live webcam feedback, right in your browser.",
+  path: "/about",
+});
 
 const STORY = [
   {

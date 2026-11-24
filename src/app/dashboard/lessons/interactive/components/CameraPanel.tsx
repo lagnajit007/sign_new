@@ -66,7 +66,7 @@ export default function CameraPanel({
       {/* Manual play overlay if browser prevented autoplay */}
       {cameraState === 'active' && needsManualPlay && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 p-4">
-          <p className="text-sm text-white mb-3">Click to enable camera feed</p>
+          <p className="text-sm text-white mb-3">Your browser paused the camera</p>
           <Button variant="primary" size="sm" onClick={onManualPlay}>
             Resume playback
           </Button>
@@ -114,9 +114,9 @@ export default function CameraPanel({
       {/* Requesting permission */}
       {cameraState === 'requesting' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 text-white p-6">
-          <CameraInitLoader message="Requesting Camera Access..." />
+          <CameraInitLoader />
           <p className="text-xs text-zinc-400 mt-3 text-center max-w-xs">
-            Please allow camera access in your browser prompt.
+            Allow camera access in your browser&apos;s prompt to start practising.
           </p>
         </div>
       )}

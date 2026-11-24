@@ -488,11 +488,29 @@ html {
 [data-surface="marketing"] .mk-link:hover { color: var(--sj-fg); text-decoration: underline; }
 
 
-/* Arc inside the dashboard: one radius scale shared with the app's panels. */
-[data-surface="app"] {
+/* Arc inside the dashboard and on the auth card: one radius scale shared with the app's panels. */
+[data-surface="app"], .auth-surface {
   --radius-control: 0.5rem;
   --radius-panel: 0.75rem;
   --radius-surface: 0.75rem;
+}
+
+/* Arc on the auth pages speaks Sanjog's brand: violet accent, Geist, the site's greys and 44px controls. */
+.auth-surface {
+  --accent: var(--sj-brand);
+  --accent-strong: var(--sj-brand);
+  --accent-subtle: var(--sj-brand-tint);
+  --accent-foreground: var(--sj-brand-fg);
+  --foreground: var(--sj-fg);
+  --text-secondary: var(--sj-fg-muted);
+  --text-muted: var(--sj-fg-subtle);
+  --border: var(--sj-line);
+  --border-strong: var(--sj-line-strong);
+  --font-body: var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --control-height-md: 2.75rem;
+  --text-sm: 0.875rem;
+  --text-field: 0.9375rem;
 }
 
 /* 3D practice skyline: hairline faces, accent ramp by activity level (matches the heatmap). */

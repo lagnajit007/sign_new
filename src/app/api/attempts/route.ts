@@ -9,11 +9,13 @@ import {
   isCriteriaMet,
   levelForXp,
   RECOGNITION_CONFIDENCE_THRESHOLD,
+  REPEAT_XP_COOLDOWN_MS,
+  repeatXpAllowed,
 } from '@/lib/gamification';
 import { serverScoringEnabled } from '@/lib/scoring-policy';
 import { isValidFeatures, recognize } from '@/lib/recognizer';
 import { challengeCount, periodStart } from '@/lib/challenges';
-import { apiError } from '@/lib/api';
+import { apiError, readJson, securityLog } from '@/lib/api';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -41,16 +43,13 @@ export async function POST(request: Request) {
   try {
     const user = await getOrCreateUser();
     if (!user) return apiError('Unauthorized', 401);
-    if (user.isDemo) return apiError('Demo accounts are read-only', 403);
 
-    let body: AttemptBody;
-    try {
-      body = await request.json();
-    } catch {
-      return apiError('Invalid JSON body', 400);
+    const read = await readJson(request, 4_096);
+    if (!read.ok) return read.response;
+    if (!read.body || typeof read.body !== 'object' || Array.isArray(read.body)) {
+      return apiError('Missing or invalid attempt fields', 400);
     }
-
-    const { signLabel, lessonType, features } = body;
+    const { signLabel, lessonType, features } = read.body as AttemptBody;
     const allowed = lessonType === 'alphabet' ? ALPHABET : lessonType === 'number' ? NUMBERS : [];
     if (typeof signLabel !== 'string' || typeof lessonType !== 'string' || !allowed.includes(signLabel)) {
       return apiError('Missing or invalid attempt fields', 400);
@@ -60,12 +59,6 @@ export async function POST(request: Request) {
     }
     const { prediction: predictedLabel, confidence } = recognize(features);
 
-    // Simple per-user rate limit backed by the attempts table (works on serverless).
-    const recent = await prisma.recognitionAttempt.count({
-      where: { userId: user.id, createdAt: { gte: new Date(Date.now() - RATE_LIMIT_WINDOW_MS) } },
-    });
-    if (recent >= RATE_LIMIT_COUNT) return apiError('Too many attempts, slow down a little', 429);
-
     const scoring = serverScoringEnabled();
 
     const correct = predictedLabel === signLabel && confidence >= RECOGNITION_CONFIDENCE_THRESHOLD;
@@ -73,20 +66,53 @@ export async function POST(request: Request) {
 
     const result = await prisma.$transaction(
       async (tx) => {
-        // 1) Learning log.
-        await tx.recognitionAttempt.create({
-          data: { userId: user.id, signLabel, lessonType, predictedLabel, confidence, correct },
+        // 0) One attempt at a time per user, so the rate limit and the repeat-XP
+        //    cap below can't be raced by firing requests in parallel.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`;
+
+        // Per-user rate limit backed by the attempts table (works on serverless).
+        const recent = await tx.recognitionAttempt.count({
+          where: { userId: user.id, createdAt: { gte: new Date(now.getTime() - RATE_LIMIT_WINDOW_MS) } },
         });
+        if (recent >= RATE_LIMIT_COUNT) return { limited: true as const };
 
-        if (!scoring) return null;
+        if (!scoring) {
+          await tx.recognitionAttempt.create({
+            data: { userId: user.id, signLabel, lessonType, predictedLabel, confidence, correct },
+          });
+          return null;
+        }
 
-        // 2) Per-sign progress.
+        // 1) Per-sign progress, and whether a repeat of a mastered sign may still pay XP.
         const existing = await tx.signProgress.findUnique({
           where: { userId_signLabel: { userId: user.id, signLabel } },
         });
         const wasAlreadyCompleted = existing?.completed ?? false;
-        const outcome = applyAttempt({ correct, confidence, wasAlreadyCompleted });
+        const isRepeat = correct && wasAlreadyCompleted;
+        let repeatAllowed = true;
+        if (isRepeat) {
+          const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+          const [lastRepeat, today] = await Promise.all([
+            tx.recognitionAttempt.findFirst({
+              where: { userId: user.id, signLabel, isRepeat: true, xpAwarded: { gt: 0 }, createdAt: { gte: new Date(now.getTime() - REPEAT_XP_COOLDOWN_MS) } },
+              orderBy: { createdAt: 'desc' },
+              select: { createdAt: true },
+            }),
+            tx.recognitionAttempt.aggregate({
+              where: { userId: user.id, isRepeat: true, createdAt: { gte: dayStart } },
+              _sum: { xpAwarded: true },
+            }),
+          ]);
+          repeatAllowed = repeatXpAllowed({ lastRepeatAt: lastRepeat?.createdAt ?? null, repeatXpToday: today._sum.xpAwarded ?? 0, now });
+        }
+        const outcome = applyAttempt({ correct, confidence, wasAlreadyCompleted, repeatAllowed });
         const completesNow = correct && !wasAlreadyCompleted;
+        if (outcome.capped) securityLog('repeat-xp capped', { userId: user.id, signLabel });
+
+        // 2) Learning log, with the XP this attempt actually paid.
+        await tx.recognitionAttempt.create({
+          data: { userId: user.id, signLabel, lessonType, predictedLabel, confidence, correct, isRepeat, xpAwarded: outcome.xpGained },
+        });
 
         await tx.signProgress.upsert({
           where: { userId_signLabel: { userId: user.id, signLabel } },
@@ -191,6 +217,7 @@ export async function POST(request: Request) {
           leveledUp: level > fresh.level,
           streakDays,
           newlyCompleted: outcome.newlyCompleted,
+          xpCapped: outcome.capped,
           unlockedAchievements,
           completedChallenges,
         };
@@ -198,6 +225,10 @@ export async function POST(request: Request) {
       { timeout: 15_000, maxWait: 5_000 },
     );
 
+    if (result && 'limited' in result) {
+      securityLog('attempts rate-limited', { userId: user.id });
+      return apiError('Too many attempts, slow down a little', 429);
+    }
     if (!result) {
       return NextResponse.json({ error: null, scoringEnabled: false, correct, predictedLabel, confidence, xpGained: 0 });
     }

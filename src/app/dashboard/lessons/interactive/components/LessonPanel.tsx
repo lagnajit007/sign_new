@@ -90,10 +90,10 @@ export default function LessonPanel({
       {/* 3. One contextual tip */}
       <div className="flex shrink-0 items-start gap-2.5 rounded-xl bg-subtle p-3">
         <Lightbulb className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-        <p className="text-sm leading-snug text-fg-muted">{tip}</p>
+        <p className="min-w-0 flex-1 text-sm leading-snug text-fg-muted">{tip}</p>
       </div>
 
-      {/* 4. Lesson progress: compact, one dot per sign (click to jump) */}
+      {/* 4. Lesson progress: one readable tile per sign (click to jump) */}
       <div className="mt-3 shrink-0 border-t border-line pt-3">
         <div className="mb-2 flex items-center justify-between text-xs">
           <span className="text-fg-muted">Lesson progress</span>
@@ -101,7 +101,7 @@ export default function LessonPanel({
             {done} of {lessons.length} mastered
           </span>
         </div>
-        <ol className="flex flex-wrap gap-1" aria-label="Signs in this lesson">
+        <ol className={cn("grid gap-1.5", lessons.length > 10 ? "grid-cols-9" : "grid-cols-10")} aria-label="Signs in this lesson">
           {lessons.map((s, i) => (
             <li key={s}>
               <button
@@ -110,9 +110,9 @@ export default function LessonPanel({
                 aria-label={`${kind} ${s}${mastered.has(s) ? ", mastered" : ""}${i === index ? ", current" : ""}`}
                 aria-current={i === index ? "step" : undefined}
                 className={cn(
-                  "grid size-5 place-items-center rounded text-[9px] font-semibold transition-colors",
+                  "grid aspect-square w-full max-h-11 place-items-center rounded-md text-[15px] font-semibold tabular-nums transition-colors sm:text-base",
                   mastered.has(s) ? "bg-brand text-brand-fg" : "bg-subtle text-fg-subtle hover:bg-subtle-hover",
-                  i === index && "ring-2 ring-brand ring-offset-1 ring-offset-panel",
+                  i === index && "ring-2 ring-brand ring-offset-2 ring-offset-panel",
                 )}
               >
                 {s}

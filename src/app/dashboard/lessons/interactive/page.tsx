@@ -59,7 +59,7 @@ export default function InteractiveLessonPage() {
               <ArrowLeft className="size-3.5" aria-hidden /> Lessons
             </Link>
             <span className="hidden h-4 w-px bg-line sm:block" />
-            <span className="hidden truncate text-xs text-fg-subtle sm:block">
+            <span className="hidden truncate pr-1 text-xs leading-normal text-fg-subtle sm:block">
               {s.lessonType === "alphabet" ? "ASL alphabet" : "ASL numbers"}
             </span>
           </div>
@@ -105,7 +105,7 @@ export default function InteractiveLessonPage() {
 
         {s.modelStatus === "loading" ? (
           <div className="grid min-h-0 flex-1 place-items-center">
-            <ModelInitLoader message="Loading hand tracking…" />
+            <ModelInitLoader />
           </div>
         ) : s.modelStatus === "failed" ? (
           <div className="grid min-h-0 flex-1 place-items-center p-6 text-center">
@@ -220,9 +220,9 @@ export default function InteractiveLessonPage() {
         (s.celebration.levelUp !== null ? (
           <LevelUpCelebration newLevel={s.celebration.levelUp} onDone={actions.dismissCelebration} />
         ) : s.celebration.achievements.length > 0 ? (
-          <AchievementCelebration name={s.celebration.achievements[0]} icon="✨" xp={s.celebration.xp} onDone={actions.dismissCelebration} />
+          <AchievementCelebration name={s.celebration.achievements[0]} xp={s.celebration.xp} onDone={actions.dismissCelebration} />
         ) : (
-          <XPToast xp={s.celebration.xp} achievements={[]} onDone={actions.dismissCelebration} />
+          <XPToast xp={s.celebration.xp} onDone={actions.dismissCelebration} />
         ))}
 
       {phase.kind === "complete" && (

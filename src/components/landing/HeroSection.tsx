@@ -41,7 +41,7 @@ export default function HeroSection() {
             <HeroStage />
           </StageWindow>
         </div>
-        <p className="mt-3 text-center text-[12px] text-fg-subtle">Illustration of a practice session</p>
+        <p className="mt-3 text-center text-[12px] text-fg-subtle">Illustration of the practice screen</p>
       </div>
     </section>
   );

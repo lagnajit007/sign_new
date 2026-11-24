@@ -59,7 +59,7 @@ export default function FAQ() {
           <h2 id="faq-heading" className="mk-h2 text-fg">
             Questions
           </h2>
-          <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-fg-subtle">Anything else? Start a lesson and see for yourself. It takes a minute.</p>
+          <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-fg-subtle">Still unsure? Open a lesson and try one letter.</p>
         </div>
         <ul className="border-t border-[var(--mk-rule)]">
           {FAQS.map((item, i) => {

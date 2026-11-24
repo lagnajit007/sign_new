@@ -48,7 +48,6 @@ export const GET = withErrorHandling('community/feed', async (request: Request) 
       avatarId: a.user.avatarId,
       xp: a.user.xp,
       level: a.user.level,
-      isDemo: a.user.isDemo,
     },
   }));
 

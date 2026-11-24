@@ -2,24 +2,19 @@
 
 Learn sign language with AI-powered real-time hand gesture recognition.
 
-**Stack:** Next.js 15 / Clerk Auth / Supabase (Postgres) / Prisma / Flask + TensorFlow / Railway
+**Stack:** Next.js 15 / Clerk Auth / Supabase (Postgres) / Prisma / MediaPipe (in the browser) / Vercel
 
 ---
 
 ## Quick Start
 
 ```bash
-# 1. Frontend
 npm install
 cp .env.example .env.local   # fill in Clerk + Supabase keys
 npm run dev                   # → http://localhost:3000
-
-# 2. Backend (separate terminal)
-cd backend
-python -m venv venv && venv\Scripts\activate  # Windows
-pip install -r requirements.txt
-python app2.py                # → http://localhost:5000
 ```
+
+Sign recognition runs inside the app (`src/lib/recognizer`); there is no separate server.
 
 ---
 
@@ -35,12 +30,10 @@ python app2.py                # → http://localhost:5000
 │   ├── lib/                  # Prisma client, config, utils
 │   └── middleware.ts         # Clerk auth middleware
 ├── backend/
-│   ├── app2.py               # Flask recognition server
-│   ├── Dockerfile            # Container for Railway deployment
-│   ├── railway.toml          # Railway configuration
-│   └── models/               # Trained model files
+│   ├── export_model.py       # Export retrained weights to src/lib/recognizer
+│   └── models/               # Trained model (not deployed)
 ├── prisma/                   # Schema + migrations
-├── requirements.txt          # Python dependencies
+├── docs/security.md          # Security review and residual risks
 └── DEPLOYMENT.md             # Full deployment guide
 ```
 
@@ -59,32 +52,25 @@ See `.env.example` for the full list. Required:
 
 | Route | Auth | Description |
 |-------|------|-------------|
-| `GET /api/me` | Required | Current user profile + stats |
+| `GET` / `PATCH /api/me` | Required | Current user profile + stats / update profile |
 | `GET /api/progress` | Required | Weekly activity, completion data |
 | `POST /api/attempts` | Required | Log recognition attempt, award XP |
 | `GET /api/challenges` | Required | Challenge catalog with progress |
 | `GET /api/achievements` | Required | Achievement catalog with unlock state |
 | `GET /api/leaderboard?scope=global|weekly` | Required | Ranked users |
-| `GET /api/clear-session` | Required | Clear Clerk cookies |
+| `GET /api/attempts` | Required | Your recent attempts (filterable) |
+| `GET /api/community/feed` | Required | Recent correct signs from learners who share activity |
+| `GET` / `PATCH /api/settings` | Required | Preferences and privacy |
+| `GET /api/health` | Public | Liveness probe |
+| `POST /api/webhooks/clerk` | Signed (svix) | Clerk user sync |
 
 All API responses follow the envelope `{ error: null | string, ...data }`.
 
 ---
 
-## Backend Endpoints
-
-| Route | Method | Description |
-|-------|--------|-------------|
-| `/` | GET | Health check |
-| `/predict` | POST | Landmarks → sign prediction |
-| `/gestures` | GET | List supported gestures |
-| `/stats` | GET | Server metrics |
-
----
-
 ## Deployment
 
-See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for Vercel + Railway setup.
+See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for Vercel setup.
 
 ---
 

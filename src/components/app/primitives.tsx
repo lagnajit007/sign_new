@@ -66,15 +66,6 @@ export function Badge({ tone = "neutral", className, ...props }: ComponentProps<
   );
 }
 
-/** Marks seeded sample learners so they're never mistaken for real people. */
-export function DemoBadge() {
-  return (
-    <Badge tone="neutral" title="Sample learner shown until more people join">
-      Demo
-    </Badge>
-  );
-}
-
 export function ProgressBar({ value, className, label }: { value: number; className?: string; label?: string }) {
   const pct = Math.max(0, Math.min(100, Math.round(value)));
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { CatalogIcon } from "@/components/app/catalog-icon";
 import { Suspense } from "react";
 import { Check, Clock, Target } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
@@ -43,13 +44,7 @@ function formatTimeLeft(ms: number): string {
 function ChallengeRow({ c }: { c: Challenge }) {
   return (
     <li className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0">
-      <span
-        className="grid size-9 shrink-0 place-items-center rounded-lg text-lg"
-        style={{ background: `color-mix(in oklab, ${c.color} 14%, transparent)` }}
-        aria-hidden
-      >
-        {c.icon}
-      </span>
+      <CatalogIcon catalogKey={c.key} className="size-9" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-[13px] font-medium text-fg">{c.name}</p>
@@ -131,8 +126,8 @@ function Challenges() {
         <Panel>
           <EmptyState
             icon={<Target />}
-            title="No challenges available"
-            description="New practice challenges will appear here when they’re ready."
+            title="No challenges to show"
+            description="The challenge list is empty right now. Reload the page or check back later."
           />
         </Panel>
       ) : (

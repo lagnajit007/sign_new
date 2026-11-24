@@ -5,19 +5,16 @@ import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { BASE, BONES, POSES } from "@/components/art/hand-poses";
 
-/** The hand draws itself once as the band scrolls in: bones first, then the points light up. */
+/** The hand draws itself once as the band scrolls in: bones first, then the points. Then it holds still. */
 function DrawnHand() {
   const reduce = useReducedMotion();
-  const pts = [...BASE, ...POSES.L];
+  const pts = [...BASE, ...POSES.A];
   const view = { once: true, margin: "0px 0px -15% 0px" } as const;
   return (
     <motion.svg
       viewBox="0 0 100 100"
       aria-hidden
-      className="h-full w-auto drop-shadow-[0_0_24px_rgb(167_139_250/0.45)]"
-      // Ambient: the hand breathes, barely. A held pose is never perfectly still.
-      animate={reduce ? undefined : { y: [0, -3, 0], rotate: [0, -1.2, 0] }}
-      transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1.6 }}
+      className="h-full w-auto"
     >
       {BONES.map(([a, b], k) => (
         <motion.line
@@ -57,18 +54,13 @@ export default function FinalCTA() {
   return (
     <section className="px-3 py-3 sm:px-4 sm:py-4" aria-labelledby="cta-heading">
       <div className="relative overflow-hidden rounded-[var(--mk-r-5)] bg-[#0b0b0e] px-6 pb-20 pt-16 text-center sm:px-12 sm:pb-20">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-[70%] bg-[radial-gradient(ellipse_45%_60%_at_50%_30%,rgb(124_92_255/0.22),transparent_70%)]"
-        />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
         <div className="relative mx-auto flex h-48 justify-center sm:h-60">
           <DrawnHand />
         </div>
 
         <h2 id="cta-heading" className="mk-h2 relative mt-6 text-white">
-          Your first letter takes ten seconds.
+          Start with the letter A.
         </h2>
         <p className="relative mx-auto mt-4 max-w-md text-[17px] leading-relaxed text-zinc-400">
           Free, in your browser, and your video never leaves your device.

@@ -100,11 +100,16 @@ model RecognitionAttempt {
   correct        Boolean
   /// Nonce from the signed backend prediction; unique to block replays.
   nonce          String?  @unique
+  /// XP this attempt paid (base + first-mastery bonus); ranks the weekly leaderboard.
+  xpAwarded      Int      @default(0)
+  /// A correct attempt on a sign that was already mastered (repeat XP is rate-limited).
+  isRepeat       Boolean  @default(false)
   createdAt      DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([userId, signLabel, createdAt])
   @@index([createdAt])
   @@index([correct, createdAt])
 }

@@ -49,7 +49,7 @@ export default function CompletionScreen({
         <h2 id="complete-title" className="mt-4 text-center font-display text-xl font-semibold tracking-tight text-fg">
           {lessonLabel} complete
         </h2>
-        <p className="mt-1 text-center text-sm text-fg-muted">Nice work. Here&apos;s this session.</p>
+        <p className="mt-1 text-center text-sm text-fg-muted">This session</p>
         <dl className="mt-6 grid grid-cols-2 gap-3">
           {stats.map((s) => (
             <div key={s.label} className="rounded-xl border border-line bg-canvas p-3">

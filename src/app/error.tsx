@@ -1,44 +1,27 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
+import { HandMesh } from '@/components/art/hand-mesh';
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    // Log the error to an error reporting service
     console.error('Unhandled error:', error);
   }, [error]);
 
   return (
-    <div data-surface="marketing" className="min-h-screen flex items-center justify-center bg-white">
-      <div className="text-center p-8 max-w-md">
-        <div className="text-[#7D54FF] text-6xl mb-6">😕</div>
-        <h1 className="text-2xl font-bold text-gray-800 mb-4">Something went wrong</h1>
-        <p className="text-gray-600 mb-6">
-          We're sorry, but something went wrong. Please try again in a moment.
+    <main data-surface="marketing" className="grid min-h-screen place-items-center bg-canvas px-6 py-16 text-center">
+      <div className="max-w-sm">
+        <HandMesh sign="B" className="mx-auto h-24 w-auto text-fg-subtle" />
+        <h1 className="mt-6 text-2xl font-medium tracking-[-0.02em] text-fg">This page didn&apos;t load</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-fg-muted">
+          Something failed on our side. Signs you already practised are saved. Try again, and if it keeps happening, come back in a few minutes.
         </p>
-        <div className="flex gap-4 justify-center">
-          <button
-            onClick={() => reset()}
-            className="px-4 py-2 bg-[#7D54FF] text-white rounded-md hover:bg-[#6840E0] transition-colors"
-          >
-            Try again
-          </button>
-          <button
-            onClick={() => window.location.href = '/'}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
-          >
-            Go home
-          </button>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+          <button type="button" onClick={() => reset()} className="mk-btn-primary">Try again</button>
+          <Link href="/" className="mk-link">Go to the home page</Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
-
-// Since this is a client component, no need for generateStaticParams or dynamic settings 

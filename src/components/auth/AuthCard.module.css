@@ -1,0 +1,76 @@
+/* Adapted from Arc's free sign-up block (components/arc/blocks/signup-form), wired to Clerk for Sanjog. */
+.block { container: auth / inline-size; width: min(100%, 432px); min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 12px 32px -16px rgb(0 0 0 / .12); }
+.viewport { overflow: hidden; }
+.track { position: relative; }
+.step { display: grid; min-width: 0; padding: var(--space-8); }
+
+.heading { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
+.heading h1 { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: var(--leading-display); text-wrap: balance; outline: none; }
+.heading p { margin: 0; color: var(--text-secondary); font-size: 15px; line-height: var(--leading-body); text-wrap: pretty; }
+.address { color: var(--foreground); font-weight: 500; overflow-wrap: anywhere; }
+
+.sso { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.sso .ssoButton { min-width: 0; padding-inline: var(--space-2); }
+.providerMark { flex: none; }
+.divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-5) 0; color: var(--text-muted); font-size: var(--text-xs); line-height: 1; }
+.divider::before, .divider::after { flex: 1; height: 1px; background: var(--border); content: ""; }
+
+.form { display: grid; gap: var(--space-4); }
+.wide { width: 100%; }
+.passwordGroup { display: grid; min-width: 0; }
+/* One stable row under the password: the words change in place and the meter fills beside them. */
+.feedback { display: flex; min-height: 18px; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); font-size: var(--text-xs); line-height: var(--leading-body); }
+.feedbackText { position: relative; min-width: 0; flex: 1; color: var(--text-muted); }
+.feedbackText > span { display: block; }
+.feedbackText[data-error] { color: var(--danger); }
+.meter { display: flex; flex: none; gap: 3px; }
+.meter span { width: 20px; height: 3px; border-radius: var(--radius-pill); background: var(--border); transition: background-color var(--duration-fast) var(--ease-standard); }
+.meter span[data-on] { background: var(--accent); }
+.meter[data-level="1"] span[data-on] { background: var(--danger); }
+.meter[data-level="2"] span[data-on] { background: var(--warning); }
+.meter[data-level="4"] span[data-on] { background: var(--success); }
+
+.row { overflow: hidden; }
+.submitError { margin: 0; color: var(--danger); font-size: var(--text-xs); line-height: var(--leading-body); }
+.legal { margin: var(--space-4) 0 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); text-wrap: pretty; }
+.textLink, .textButton { border: 0; border-radius: 4px; padding: 0; background: none; color: var(--text-secondary); font: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), text-decoration-color var(--duration-fast) var(--ease-standard); }
+.textButton:disabled { color: var(--text-muted); text-decoration-color: transparent; cursor: default; }
+.forgot { justify-self: end; margin-top: calc(var(--space-2) * -1); font-size: var(--text-xs); }
+.actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); font-size: var(--text-xs); }
+
+.footer { display: flex; min-height: 48px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); border-top: 1px solid var(--border); padding: var(--space-3) var(--space-8); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.status { position: relative; display: block; min-width: 0; flex: 1 1 10rem; }
+.status > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.switch { color: var(--text-secondary); white-space: nowrap; }
+.switch .textLink { color: var(--sj-brand); font-weight: 500; text-decoration-color: transparent; }
+@media (hover: hover) and (pointer: fine) { .switch .textLink:hover { color: var(--sj-brand); text-decoration-color: currentColor; } }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* @tailwindcss/forms adds its own blue ring to inputs; drop it so only the brand focus below shows. */
+.block input:focus { box-shadow: none; outline: none; }
+
+/* Brand pass: the site's buttons and fields, not Arc's neutral defaults. */
+.block .cta { border-color: var(--sj-brand); background: var(--sj-brand); color: var(--sj-brand-fg); font-size: 15px; box-shadow: 0 1px 2px rgb(24 24 27 / .12); }
+.block .ssoButton { font-size: 15px; border-color: var(--sj-line-strong); }
+.block input:is([name="name"], [name="email"]):not([aria-invalid="true"]):focus-visible,
+.block .passwordGroup :has(> input[name="password"]:focus-visible) { border-color: var(--sj-brand); box-shadow: 0 0 0 4px var(--sj-brand-tint); }
+.block input:is([name="name"], [name="email"]),
+.block .passwordGroup :has(> input[name="password"]) { transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) {
+  .block .cta:hover:not(:disabled) { opacity: 1; border-color: var(--sj-brand-hover); background: var(--sj-brand-hover); }
+  .block input:is([name="name"], [name="email"]):hover:not(:focus-visible, [aria-invalid="true"]),
+  .block .passwordGroup :has(> input[name="password"]):hover:not(:focus-within) { border-color: #a1a1aa; }
+}
+.block .cta:focus-visible, .block .ssoButton:focus-visible { outline: 2px solid var(--sj-brand); outline-offset: 2px; }
+.textLink:focus-visible, .textButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .textLink:hover, .textButton:not(:disabled):hover { color: var(--foreground); text-decoration-color: currentColor; }
+}
+@container auth (max-width: 380px) {
+  .step { padding: var(--space-6) var(--space-5); }
+  .heading h1 { font-size: var(--text-2xl); }
+  .footer { padding-inline: var(--space-5); }
+  .meter span { width: 14px; }
+}
+@media (max-width: 480px) { .block { border-radius: var(--radius-panel); } }
+@media (prefers-reduced-motion: reduce) { .meter span, .textLink, .textButton { transition: none; } }

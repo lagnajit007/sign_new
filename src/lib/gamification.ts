@@ -29,29 +29,55 @@ export function nextLevelXp(xp: number): number {
   return totalXpForLevel(level + 1);
 }
 
+/// Anti-farming for signs already mastered: recognition runs on the learner's
+/// device, so a script could replay one correct hand shape forever. Repeats of a
+/// mastered sign pay XP at most once per cooldown per sign, up to a daily cap.
+export const REPEAT_XP_COOLDOWN_MS = 60_000;
+export const REPEAT_XP_DAILY_CAP = 300;
+
+export function repeatXpAllowed(input: {
+  /** When this sign last paid repeat XP, if ever. */
+  lastRepeatAt: Date | null;
+  /** Repeat XP already paid today (UTC). */
+  repeatXpToday: number;
+  now: Date;
+}): boolean {
+  if (input.repeatXpToday + XP_PER_CORRECT_SIGN > REPEAT_XP_DAILY_CAP) return false;
+  if (input.lastRepeatAt && input.now.getTime() - input.lastRepeatAt.getTime() < REPEAT_XP_COOLDOWN_MS) return false;
+  return true;
+}
+
 export interface AttemptInput {
   correct: boolean;
   confidence: number;
   /** Whether this sign had not been completed before this attempt. */
   wasAlreadyCompleted: boolean;
+  /** For an already-mastered sign: whether a repeat may still pay XP (see repeatXpAllowed). Defaults to true. */
+  repeatAllowed?: boolean;
 }
 
 export interface AttemptOutcome {
   xpGained: number;
   /** True if this attempt newly completes (masters) the sign. */
   newlyCompleted: boolean;
+  /** A correct repeat of a mastered sign that paid nothing because of the cooldown or daily cap. */
+  capped: boolean;
 }
 
 /// Decide XP and completion for a single recognition attempt.
 /// A correct, confident attempt awards base XP; the first time a sign is
-/// confidently signed correctly it is "mastered" and earns a bonus.
+/// confidently signed correctly it is "mastered" and earns a bonus. Repeats of a
+/// mastered sign pay base XP only when `repeatAllowed`.
 export function applyAttempt(input: AttemptInput): AttemptOutcome {
   if (!input.correct || input.confidence < RECOGNITION_CONFIDENCE_THRESHOLD) {
-    return { xpGained: 0, newlyCompleted: false };
+    return { xpGained: 0, newlyCompleted: false, capped: false };
   }
   const newlyCompleted = !input.wasAlreadyCompleted;
+  if (!newlyCompleted && input.repeatAllowed === false) {
+    return { xpGained: 0, newlyCompleted: false, capped: true };
+  }
   const xpGained = XP_PER_CORRECT_SIGN + (newlyCompleted ? XP_SIGN_MASTERED_BONUS : 0);
-  return { xpGained, newlyCompleted };
+  return { xpGained, newlyCompleted, capped: false };
 }
 
 /// Snapshot of a user's stats used to evaluate achievement criteria.

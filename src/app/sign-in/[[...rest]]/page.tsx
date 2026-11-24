@@ -1,11 +1,15 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { safeRedirect } from "@/components/auth/safe-redirect";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { SignInForm } from "@/components/auth/SignInForm";
+import { AuthCard } from "@/components/auth/AuthCard";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Sign in · Sanjog" };
+export const metadata = pageMetadata({
+  title: "Sign in",
+  description: "Sign in to Sanjog to pick up your fingerspelling practice, streaks and progress.",
+  path: "/sign-in",
+});
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const to = safeRedirect((await searchParams).redirect_url);
@@ -14,18 +18,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   if (userId) redirect(to);
 
   return (
-    <AuthShell
-      title="Sign in to Sanjog"
-      aside={
-        <>
-          New here?{" "}
-          <Link href="/sign-up" className="rounded font-medium text-brand underline-offset-2 hover:underline">
-            Create an account
-          </Link>
-        </>
-      }
-    >
-      <SignInForm redirectTo={to} />
+    <AuthShell>
+      <AuthCard mode="sign-in" redirectTo={to} />
     </AuthShell>
   );
 }

@@ -1,4 +1,5 @@
 import { Award, Hand, Target, Trophy, Users } from "lucide-react";
+import { CatalogIcon } from "@/components/app/catalog-icon";
 import { MetricCard } from "@/components/arc/metric-card/metric-card";
 import { GoalChart } from "@/components/app/goal-chart";
 import { redirect } from "next/navigation";
@@ -12,7 +13,6 @@ import { Avatar } from "@/components/app/avatar";
 import {
   Badge,
   ButtonLink,
-  DemoBadge,
   EmptyState,
   PageBody,
   Panel,
@@ -105,23 +105,22 @@ export default async function OverviewPage() {
       })),
   );
 
-  const firstName = user.name?.split(" ")[0];
   const nowMs = now.getTime();
 
   return (
     <PageBody className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[15px] font-medium text-fg">{stats.totalAttempts === 0 ? (firstName ? `Welcome, ${firstName}` : "Welcome") : firstName ? `Welcome back, ${firstName}` : "Welcome back"}</p>
+          <p className="text-[15px] font-medium text-fg">{now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}</p>
           <p className="text-[13px] text-fg-subtle">
             {stats.totalAttempts === 0
-              ? "Start your first lesson to see your progress here."
-              : `${weekCorrect} correct sign${weekCorrect === 1 ? "" : "s"} this week.`}
+              ? "Practise your first sign and your progress starts here"
+              : `${weekCorrect} correct sign${weekCorrect === 1 ? "" : "s"} this week`}
           </p>
         </div>
         {nextSign && (
           <ButtonLink variant="primary" href={`/dashboard/lessons/interactive?set=${nextSet}&sign=${nextSign}`}>
-            <Hand aria-hidden /> Practice “{nextSign}”
+            <Hand aria-hidden /> Practise “{nextSign}”
           </ButtonLink>
         )}
       </div>
@@ -245,7 +244,6 @@ export default async function OverviewPage() {
                         <Avatar name={displayName(u)} avatarId={u.avatarId} />
                         <span className="truncate text-fg">{displayName(u)}</span>
                         {u.id === user.id && <Badge tone="brand">You</Badge>}
-                        {u.isDemo && <DemoBadge />}
                       </span>
                     </td>
                     <td className="hidden px-2 py-2.5 tabular-nums text-fg-muted sm:table-cell">{levelForXp(u.xp)}</td>
@@ -265,7 +263,7 @@ export default async function OverviewPage() {
           {openChallenges.length === 0 ? (
             <EmptyState
               icon={<Target />}
-              title="All caught up"
+              title="Today's challenges are done"
               description="New daily challenges start at midnight UTC."
             />
           ) : (
@@ -302,8 +300,8 @@ export default async function OverviewPage() {
           {feed.length === 0 ? (
             <EmptyState
               icon={<Users />}
-              title="It's quiet here"
-              description="Signs other learners master will show up here."
+              title="No activity from other learners yet"
+              description="When someone signs a letter or number correctly, it shows up here."
             />
           ) : (
             <ul>
@@ -314,7 +312,6 @@ export default async function OverviewPage() {
                     <span className="text-fg">{displayName(a.user)}</span> signed{" "}
                     <span className="font-medium text-fg">“{a.signLabel}”</span> at {Math.round(a.confidence * 100)}%
                   </span>
-                  {a.user.isDemo && <DemoBadge />}
                   <span className="shrink-0 text-xs text-fg-subtle">{timeAgo(a.createdAt, nowMs)}</span>
                 </li>
               ))}
@@ -333,13 +330,7 @@ export default async function OverviewPage() {
             <ul className="space-y-3">
               {recentUnlocks.map((u) => (
                 <li key={u.id} className="flex items-center gap-3">
-                  <span
-                    className="grid size-8 shrink-0 place-items-center rounded-lg text-base"
-                    style={{ background: `color-mix(in oklab, ${u.achievement.color} 14%, transparent)` }}
-                    aria-hidden
-                  >
-                    {u.achievement.icon}
-                  </span>
+                  <CatalogIcon catalogKey={u.achievement.key} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-medium text-fg">{u.achievement.name}</p>
                     <p className="truncate text-xs text-fg-subtle">{u.unlockedAt ? timeAgo(u.unlockedAt, nowMs) : ""}</p>

@@ -8,7 +8,7 @@ import SegmentedControl from "@/components/arc/segmented-control/segmented-contr
 import { Avatar } from "@/components/app/avatar";
 import { ViewToggle } from "@/components/app/view-toggle";
 import { ResponsiveFilters } from "@/components/app/responsive-filters";
-import { Badge, ButtonLink, DemoBadge, EmptyState, ErrorState, PageBody, Panel, Skeleton, timeAgo } from "@/components/app/primitives";
+import { Badge, ButtonLink, EmptyState, ErrorState, PageBody, Panel, Skeleton, timeAgo } from "@/components/app/primitives";
 import { cn } from "@/lib/utils";
 
 interface FeedItem {
@@ -18,7 +18,7 @@ interface FeedItem {
   lessonType: string;
   confidence: number;
   createdAt: string;
-  user: { name: string; username: string | null; avatarId: number; level: number; isDemo: boolean };
+  user: { name: string; username: string | null; avatarId: number; level: number };
 }
 
 type Who = "everyone" | "me";
@@ -105,7 +105,6 @@ function Community() {
                     Level {a.user.level} · {a.confidence}% confidence
                   </p>
                 </div>
-                {a.user.isDemo && <DemoBadge />}
                 <time className="shrink-0 text-xs text-fg-subtle" dateTime={a.createdAt}>
                   {timeAgo(a.createdAt)}
                 </time>
@@ -123,7 +122,6 @@ function Community() {
                   <p className="truncate text-[13px] font-medium text-fg">{a.isMe ? "You" : a.user.name}</p>
                   <p className="text-xs text-fg-subtle">Level {a.user.level}</p>
                 </div>
-                {a.user.isDemo && <DemoBadge />}
               </div>
               <div className="flex items-end justify-between">
                 <span className="font-display text-4xl font-semibold leading-none text-fg">{a.signLabel}</span>

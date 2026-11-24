@@ -16,7 +16,24 @@ const isPublicApi = createRouteMatcher([
 
 const isClerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/**
+ * CSRF defence in depth (session cookies are already SameSite=Lax): a write to
+ * the API from another site's page is refused. Browsers always send Origin on
+ * cross-site POST/PATCH/DELETE; same-origin fetches send our own origin.
+ */
+function isCrossSiteWrite(req: NextRequest): boolean {
+  if (SAFE_METHODS.has(req.method) || !req.nextUrl.pathname.startsWith('/api')) return false;
+  const origin = req.headers.get('origin');
+  if (!origin) return false;
+  return origin !== req.nextUrl.origin;
+}
+
 export default clerkMiddleware(async (auth, req: NextRequest) => {
+  if (isCrossSiteWrite(req) && !isPublicApi(req)) {
+    return NextResponse.json({ error: 'Cross-site request refused' }, { status: 403 });
+  }
   if (!isProtected(req) || isPublicApi(req)) return NextResponse.next();
 
   // Never expose a protected route when authentication is misconfigured.

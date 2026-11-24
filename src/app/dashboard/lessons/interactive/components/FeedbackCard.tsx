@@ -100,7 +100,7 @@ export default function FeedbackCard({
       );
     } else {
       content = (
-        <Row icon={<HoldRing value={phase.holdProgress} />} title={`Hold your ${target} steady`} body="Almost there. Keep your hand still." />
+        <Row icon={<HoldRing value={phase.holdProgress} />} title={`Hold your ${target} steady`} body="Keep your hand still until the ring fills." />
       );
     }
   } else if (phase.kind === "success") {
@@ -117,7 +117,7 @@ export default function FeedbackCard({
     );
     if (phase.save === "saving") {
       content = (
-        <Row icon={icon} title={`Great job, that's ${target}!`} body="Saving your progress…">
+        <Row icon={icon} title={`That's ${target}`} body="Saving…">
           <button type="button" disabled className={primaryBtn}>
             <Loader2 className="size-4 animate-spin" aria-hidden /> Saving
           </button>
@@ -125,7 +125,7 @@ export default function FeedbackCard({
       );
     } else if (phase.save === "failed") {
       content = (
-        <Row icon={icon} title={`Great job, that's ${target}!`} body="We couldn't save this one.">
+        <Row icon={icon} title={`That's ${target}`} body="This one didn't save. Check your connection and try again.">
           <button type="button" onClick={onRetrySave} className={primaryBtn}>
             Try again
           </button>
@@ -138,8 +138,8 @@ export default function FeedbackCard({
       content = (
         <Row
           icon={icon}
-          title={`Great job, that's ${target}!`}
-          body={phase.xp > 0 ? `+${phase.xp} XP` : "Practice saved."}
+          title={`That's ${target}`}
+          body={phase.xp > 0 ? `Saved · +${phase.xp} XP` : "Saved, no XP for this repeat"}
         >
           <button type="button" onClick={onContinue} className={primaryBtn} autoFocus>
             {nextSign ? <>Continue to {nextSign}</> : "Finish"}
@@ -149,7 +149,7 @@ export default function FeedbackCard({
       );
     }
   } else {
-    content = <Row icon={<span className={`${iconBox} bg-white/5 text-zinc-300`}><Hand className="size-4" /></span>} title="Ready when you are" />;
+    content = <Row icon={<span className={`${iconBox} bg-white/5 text-zinc-300`}><Hand className="size-4" /></span>} title={`Next up: ${target}`} />;
   }
 
   const canRetry = cameraOn && (phase.kind === "recognizing" || (phase.kind === "success" && phase.save !== "saving"));

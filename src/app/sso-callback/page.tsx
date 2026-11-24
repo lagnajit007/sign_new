@@ -1,6 +1,6 @@
 import { AuthenticateWithRedirectCallback } from "@clerk/nextjs";
 
-export const metadata = { title: "Signing you in · Sanjog" };
+export const metadata = { title: "Signing you in", robots: { index: false, follow: false } };
 
 /** Finishes Google / LinkedIn sign-in. A new person is signed up on the way through. */
 export default function SSOCallbackPage() {

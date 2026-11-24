@@ -88,7 +88,7 @@ export default function ProfilePage() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Panel title="Practice health" description="The last 12 months">
+        <Panel title="Practice summary" description="The last 12 months">
           {!history ? (
             <Skeleton className="h-[160px] w-full" />
           ) : (

@@ -1,29 +1,21 @@
-import Link from 'next/link';
+import Link from "next/link";
+import { HandMesh } from "@/components/art/hand-mesh";
+
+export const metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <div data-surface="marketing" className="min-h-screen flex items-center justify-center bg-white">
-      <div className="text-center p-8 max-w-md">
-        <div className="text-[#7D54FF] text-6xl mb-6">🔍</div>
-        <h1 className="text-2xl font-bold text-gray-800 mb-4">Page Not Found</h1>
-        <p className="text-gray-600 mb-6">
-          Sorry, we couldn't find the page you're looking for.
-        </p>
-        <Link
-          href="/"
-          className="px-4 py-2 bg-[#7D54FF] text-white rounded-md hover:bg-[#6840E0] transition-colors inline-block"
-        >
-          Go back home
-        </Link>
+    <main data-surface="marketing" className="grid min-h-screen place-items-center bg-canvas px-6 py-16 text-center">
+      <div className="max-w-sm">
+        <HandMesh sign="B" className="mx-auto h-24 w-auto text-fg-subtle" />
+        <p className="mt-6 text-sm tabular-nums text-fg-subtle">404</p>
+        <h1 className="mt-1 text-2xl font-medium tracking-[-0.02em] text-fg">This page doesn&apos;t exist</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-fg-muted">The link may be old or mistyped.</p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+          <Link href="/" className="mk-btn-primary">Go to the home page</Link>
+          <Link href="/dashboard/lessons" className="mk-link">Open lessons</Link>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
-
-// This setting allows Next.js to generate this page without requiring authentication
-export const dynamic = 'force-static';
-export const generateStaticParams = async () => {
-  return [];
-};
-// Disable data revalidation
-export const revalidate = false; 

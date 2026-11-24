@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next"
 import { Geist, Inter } from "next/font/google"
 import ClientWrapper from '@/components/ClientWrapper'
 import SmoothScroll from '@/components/SmoothScroll'
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, KEYWORDS, OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo'
 
 // Initialize the Inter font (body)
 const inter = Inter({
@@ -19,19 +20,39 @@ const geist = Geist({
 })
 
 
-// Define metadata
+// Site-wide metadata. Favicons come from app/icon.svg, app/favicon.ico and app/apple-icon.tsx.
 export const metadata: Metadata = {
-  title: "Sanjog: practise sign language with live webcam feedback",
-  description: "Practise fingerspelling A–Z and 0–9 in front of your webcam. Sanjog recognises each sign as you make it and tracks your progress. Free, in your browser.",
-  icons: [
-    { rel: 'icon', url: '/S-logo.svg' }
-  ]
+  metadataBase: new URL(SITE_URL),
+  title: { default: DEFAULT_TITLE, template: `%s · ${SITE_NAME}` },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: KEYWORDS,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [{ url: OG_IMAGE.url, alt: OG_IMAGE.alt }],
+  },
+  formatDetection: { telephone: false, email: false, address: false },
 }
 
 // Define viewport
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#ffffff",
 }
 
 // This ensures the layout is properly typed

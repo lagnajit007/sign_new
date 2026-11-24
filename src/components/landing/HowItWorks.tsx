@@ -64,7 +64,7 @@ export default function HowItWorks() {
       <div className="px-4 sm:px-10 lg:px-14">
         <Reveal>
           <h2 id="how-heading" className="mk-runin max-w-[24ch]">
-            <strong>How it works.</strong> Three steps, about ten seconds per sign.
+            <strong>How it works.</strong> Three steps, all in your browser.
           </h2>
         </Reveal>
       </div>

@@ -10,10 +10,12 @@ import { SortableDataTable } from "@/components/arc/sortable-data-table/sortable
 import { ViewToggle } from "@/components/app/view-toggle";
 import { ResponsiveFilters } from "@/components/app/responsive-filters";
 import { Badge, EmptyState, ErrorState, PageBody, Panel, Skeleton } from "@/components/app/primitives";
+import { CatalogIcon } from "@/components/app/catalog-icon";
 import { cn } from "@/lib/utils";
 
 interface Achievement {
   id: string;
+  key: string;
   name: string;
   description: string;
   category: string;
@@ -96,7 +98,7 @@ function Achievements() {
         </div>
       ) : list.length === 0 ? (
         <Panel>
-          <EmptyState icon={<Award />} title="No achievements yet" description="Milestones appear here as soon as they're available." />
+          <EmptyState icon={<Award />} title="No achievements to show" description="The achievement list is empty right now. Reload the page or check back later." />
         </Panel>
       ) : visible.length === 0 ? (
         <Panel>
@@ -109,9 +111,7 @@ function Achievements() {
             return (
               <li key={a.id} className={cn("flex flex-col rounded-xl border border-line bg-panel p-4", st === "locked" && "bg-canvas")}>
                 <div className="flex items-start justify-between gap-2">
-                  <span className={cn("text-2xl leading-none", st !== "unlocked" && "grayscale opacity-70")} aria-hidden>
-                    {a.icon}
-                  </span>
+                  <CatalogIcon catalogKey={a.key} muted={st !== "unlocked"} />
                   <Badge tone={STATE_TONE[st]}>{STATE_LABEL[st]}</Badge>
                 </div>
                 <p className={cn("mt-3 text-[13px] font-medium", st === "unlocked" ? "text-fg" : "text-fg-muted")}>{a.name}</p>
@@ -151,9 +151,7 @@ function Achievements() {
                     const a = row as Achievement;
                     return (
                       <span className="flex items-center gap-2.5">
-                        <span className={cn("text-lg", !a.earned && "grayscale opacity-70")} aria-hidden>
-                          {a.icon}
-                        </span>
+                        <CatalogIcon catalogKey={a.key} muted={!a.earned} />
                         <span className="min-w-0">
                           <span className="block text-fg">{a.name}</span>
                           <span className="block truncate text-xs text-fg-subtle">{a.description}</span>

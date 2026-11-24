@@ -640,7 +640,7 @@ export function DashboardShell({
           >
             <Menu aria-hidden />
           </DashboardButton>
-          <Heading id={titleId} className="truncate text-base font-medium leading-none tracking-normal">
+          <Heading id={titleId} className="truncate pr-1 text-base font-medium leading-tight tracking-normal">
             {title}
           </Heading>
           {status && (

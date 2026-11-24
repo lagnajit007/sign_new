@@ -14,7 +14,7 @@ import { AnimatedCounter } from "@/components/arc/animated-counter/animated-coun
 import { Avatar } from "@/components/app/avatar";
 import { ResponsiveFilters } from "@/components/app/responsive-filters";
 import { ViewToggle } from "@/components/app/view-toggle";
-import { Badge, DemoBadge, EmptyState, ErrorState, PageBody, Panel, Skeleton } from "@/components/app/primitives";
+import { Badge, EmptyState, ErrorState, PageBody, Panel, Skeleton } from "@/components/app/primitives";
 import { cn } from "@/lib/utils";
 
 interface Entry {
@@ -26,7 +26,6 @@ interface Entry {
   level: number;
   streakDays: number;
   avatarId: number;
-  isDemo: boolean;
   isCurrentUser: boolean;
   [k: string]: unknown;
 }
@@ -165,7 +164,6 @@ function Leaderboard() {
                           {e.username && <span className="block truncate text-xs text-fg-subtle">@{e.username}</span>}
                         </span>
                         {e.isCurrentUser && <Badge tone="brand">You</Badge>}
-                        {e.isDemo && <DemoBadge />}
                       </span>
                     );
                   },
@@ -199,7 +197,7 @@ function Leaderboard() {
                   <p className="truncate text-sm font-medium text-fg">{e.name}</p>
                   <p className="truncate text-xs text-fg-subtle">{e.username ? `@${e.username}` : `Level ${e.level}`}</p>
                 </div>
-                {e.isCurrentUser ? <Badge tone="brand">You</Badge> : e.isDemo ? <DemoBadge /> : null}
+                {e.isCurrentUser ? <Badge tone="brand">You</Badge> : null}
               </div>
               <div className="grid grid-cols-3 gap-2 border-t border-line pt-3 text-center">
                 <div>

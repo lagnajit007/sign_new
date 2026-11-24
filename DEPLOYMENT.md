@@ -28,7 +28,7 @@ npx prisma migrate deploy
 npm run db:seed
 ```
 
-The seed creates the achievement and challenge catalogs, plus 8 **demo learners** (`isDemo = true`, labelled "Demo" in the UI). Re-run the seed any time to refresh their dates. Set `SEED_DEMO_USERS=false` to skip them, and `SHOW_DEMO_USERS=false` on Vercel to hide them.
+The seed creates the achievement and challenge catalogs. It doesn't create any user accounts; the leaderboard and feed show real learners only.
 
 ## 2. Clerk
 
@@ -55,7 +55,6 @@ Import the repo and set these environment variables (see `.env.example`):
 | `DATABASE_URL`, `DIRECT_URL` | From Supabase |
 | `NEXT_PUBLIC_APP_URL` | `https://<your-app>.vercel.app` |
 | `SANJOG_SCORING_ENABLED` | `true` (or `false` to pause XP while still saving practice) |
-| `SHOW_DEMO_USERS` | `true` (switch to `false` once you have real users) |
 
 `vercel.json` pins the server functions to Tokyo (`hnd1`), next to the Supabase database. If you create the database in another region, change this to the nearest Vercel region.
 
@@ -78,7 +77,7 @@ npm install && npm run dev
 
 ## Retraining the sign model
 
-`backend/` holds the Python side: the trained model (`models/model.p`), a Flask reference server and its tests. After retraining, export the new weights for the web app and check they match:
+`backend/` holds the trained model (`models/model.p`) and its export script. After retraining, export the new weights for the web app and check they match:
 
 ```bash
 npm run export:model
@@ -91,5 +90,5 @@ npm run test:model
 To run the tests:
 
 ```bash
-npm run typecheck && npm run lint && npm run test:model && npm run test:backend
+npm run typecheck && npm run lint && npm run test:model && npm run test:practice && npm run test:analytics && npm run test:security
 ```

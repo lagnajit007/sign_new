@@ -3,9 +3,8 @@ import PreviewBody from "./PreviewBody";
 import { Reveal } from "./reveal";
 import { StageWindow } from "./StageWindow";
 
-/** The dashboard on a mist plate, built from a seeded demo learner's real practice history. */
+/** The dashboard on a mist plate, built from the app's own components with fixed example numbers. */
 export default function ProductPreview({ data }: { data: LandingPreview }) {
-  const first = data.learner.name.split(" ")[0];
   return (
     <section className="mk-section" aria-labelledby="preview-heading">
       <Reveal className="px-5 sm:px-10 lg:px-14">
@@ -24,7 +23,7 @@ export default function ProductPreview({ data }: { data: LandingPreview }) {
           </StageWindow>
         </div>
         <p className="mt-3 px-2 text-center text-[12px] text-fg-subtle">
-          Built from the app&apos;s own components with {first}&apos;s practice data. {first} is a demo learner.
+          Built from the app&apos;s own components with example practice data.
         </p>
       </Reveal>
     </section>

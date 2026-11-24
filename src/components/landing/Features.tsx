@@ -213,7 +213,7 @@ export default function Features({ leaders }: { leaders: LandingPreview["leaders
       <div className="px-4 sm:px-10 lg:px-14">
         <Reveal>
           <h2 id="features-heading" className="mk-runin max-w-[26ch]">
-            <strong>Everything you need to practise.</strong> Nothing you don&apos;t.
+            <strong>What you practise with.</strong> 36 signs, checked live, with your progress saved.
           </h2>
         </Reveal>
 
@@ -221,7 +221,7 @@ export default function Features({ leaders }: { leaders: LandingPreview["leaders
           <Tile
             className="md:col-span-4 md:row-span-2"
             pictureClassName="min-h-[340px] md:min-h-[440px]"
-            lead="Feedback on every sign."
+            lead="Live feedback."
             rest="Hold a letter and see what Sanjog reads, with a confidence score."
           >
             <FeedbackDemo />
@@ -231,8 +231,8 @@ export default function Features({ leaders }: { leaders: LandingPreview["leaders
             className="md:col-span-2"
             pictureClassName="flex min-h-[188px] items-center justify-center pt-6"
             delay={0.1}
-            lead="Streaks that stick."
-            rest="A few minutes a day keeps it going."
+            lead="Daily streak."
+            rest="Practise on consecutive days and the count goes up."
           >
             <StreakObject />
           </Tile>
@@ -241,7 +241,7 @@ export default function Features({ leaders }: { leaders: LandingPreview["leaders
             className="md:col-span-2"
             pictureClassName="flex min-h-[188px] items-center px-7 pt-8 sm:px-8"
             delay={0.2}
-            lead="Every handshape."
+            lead="36 signs."
             rest="All 26 letters and the numbers 0 to 9."
           >
             <StatRoll />
@@ -251,8 +251,8 @@ export default function Features({ leaders }: { leaders: LandingPreview["leaders
             className="md:col-span-2"
             pictureClassName="flex min-h-[180px] items-center px-7 pt-7 sm:px-8"
             delay={0.1}
-            lead="Learn alongside others."
-            rest="Weekly leaderboards you can leave anytime."
+            lead="Weekly leaderboard."
+            rest="See where you rank, or hide yourself in settings."
           >
             {leaders && leaders.length > 0 ? (
               <ol className="w-full rounded-[var(--mk-r-3)] bg-white px-4 py-2 shadow-[var(--mk-shadow-window)]" aria-hidden>
@@ -266,7 +266,7 @@ export default function Features({ leaders }: { leaders: LandingPreview["leaders
                 ))}
               </ol>
             ) : (
-              <p className="text-[15px] text-fg-subtle">Be the first on the board.</p>
+              <p className="text-[15px] text-fg-subtle">No one on the board yet this week.</p>
             )}
           </Tile>
 
@@ -274,8 +274,8 @@ export default function Features({ leaders }: { leaders: LandingPreview["leaders
             className="md:col-span-4"
             pictureClassName="flex min-h-[180px] items-center justify-center px-7 pt-7 sm:px-10"
             delay={0.2}
-            lead="Private by design."
-            rest="Your video never leaves your device. Only 42 numbers describing your hand are checked."
+            lead="Video stays on your device."
+            rest="Only 42 numbers describing your hand shape are sent, to check the sign."
           >
             <PrivacyDiagram />
           </Tile>

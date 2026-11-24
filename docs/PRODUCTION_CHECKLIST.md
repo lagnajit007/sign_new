@@ -44,7 +44,7 @@ Updated 2026-11-19. ✅ done in code · 🧑 needs you · ⏳ still open
 - ✅ Avatars are initials on a chosen colour (no repeated stock image). Unlock text that didn't match the logic is gone
 - ✅ Settings only show options that actually work: theme, text size, reduced motion, privacy. Email and sound toggles are removed
 - ✅ Catalog colours are stored as hex and rendered inline. Tailwind class strings in the database never generated CSS
-- ✅ 8 seeded **demo learners**, each with a "Demo" badge everywhere. Hidden with `SHOW_DEMO_USERS=false`. Real users rank alongside them by real XP
+- ✅ No sample accounts: the leaderboard and feed show real learners only. The landing page preview uses fixed example numbers, labelled as an example
 
 ## UI
 

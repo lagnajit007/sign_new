@@ -1,11 +1,15 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { safeRedirect } from "@/components/auth/safe-redirect";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { SignUpForm } from "@/components/auth/SignUpForm";
+import { AuthCard } from "@/components/auth/AuthCard";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Create your account · Sanjog" };
+export const metadata = pageMetadata({
+  title: "Create your account",
+  description: "Create a free Sanjog account and practise sign language fingerspelling, A–Z and 0–9, with live webcam feedback.",
+  path: "/sign-up",
+});
 
 export default async function SignUpPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const to = safeRedirect((await searchParams).redirect_url);
@@ -14,18 +18,8 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   if (userId) redirect(to);
 
   return (
-    <AuthShell
-      title="Start practising today"
-      aside={
-        <>
-          Already have an account?{" "}
-          <Link href="/sign-in" className="rounded font-medium text-brand underline-offset-2 hover:underline">
-            Sign in
-          </Link>
-        </>
-      }
-    >
-      <SignUpForm redirectTo={to} />
+    <AuthShell>
+      <AuthCard mode="sign-up" redirectTo={to} />
     </AuthShell>
   );
 }

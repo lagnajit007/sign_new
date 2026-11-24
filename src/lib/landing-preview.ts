@@ -1,14 +1,9 @@
-import { unstable_cache } from "next/cache";
-import { prisma } from "./prisma";
-import { computeUserStats } from "./stats";
 import { levelForXp } from "./gamification";
-import { displayName } from "./community";
 
 /**
  * Data for the landing page's product preview: the real dashboard components
- * rendered with a seeded demo learner's practice history (labelled as such on
- * the page). Cached for an hour so the marketing page stays fast. Returns null
- * when there are no demo learners, and the page then skips the preview.
+ * rendered with fixed example numbers (labelled as an example on the page).
+ * Static, so the marketing page needs no database and no sample accounts.
  */
 
 export interface LandingPreview {
@@ -18,75 +13,32 @@ export interface LandingPreview {
   leaders: { id: string; name: string; avatarId: number; xp: number; level: number; streakDays: number }[];
 }
 
-const DAY = 86_400_000;
+const LEARNERS = [
+  { id: "example-1", name: "Aarav Mehta", avatarId: 3, xp: 1840, streakDays: 12 },
+  { id: "example-2", name: "Priya Nair", avatarId: 7, xp: 1610, streakDays: 9 },
+  { id: "example-3", name: "Rohan Das", avatarId: 11, xp: 1275, streakDays: 5 },
+  { id: "example-4", name: "Meera Iyer", avatarId: 14, xp: 990, streakDays: 4 },
+  { id: "example-5", name: "Kabir Sen", avatarId: 5, xp: 720, streakDays: 2 },
+];
 
-async function load(): Promise<LandingPreview | null> {
-  const leaders = await prisma.user.findMany({
-    where: { isDemo: true },
-    orderBy: { xp: "desc" },
-    take: 5,
-    select: { id: true, name: true, username: true, avatarId: true, xp: true, streakDays: true, lastActiveDate: true },
-  });
-  const top = leaders[0];
-  if (!top) return null;
+// One plausible week for the first learner: attempts per day, and how many were correct.
+const WEEK: [string, number, number][] = [
+  ["Mon", 38, 29],
+  ["Tue", 52, 43],
+  ["Wed", 21, 17],
+  ["Thu", 64, 55],
+  ["Fri", 47, 38],
+  ["Sat", 29, 24],
+  ["Sun", 58, 49],
+];
 
-  // The week leading up to the learner's last practice, so a stale seed still shows activity.
-  const end = top.lastActiveDate ?? new Date();
-  const endDay = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
-  const start = new Date(endDay - 6 * DAY);
+const PREVIEW: LandingPreview = {
+  learner: { ...LEARNERS[0], level: levelForXp(LEARNERS[0].xp) },
+  stats: { mastered: 24, accuracy: 81, attempts: 412 },
+  week: WEEK.map(([label, total, highlight]) => ({ label, total, highlight })),
+  leaders: LEARNERS.map((u) => ({ ...u, level: levelForXp(u.xp) })),
+};
 
-  const [stats, attempts] = await Promise.all([
-    computeUserStats(top.id),
-    prisma.recognitionAttempt.findMany({
-      where: { userId: top.id, createdAt: { gte: start, lt: new Date(endDay + DAY) } },
-      select: { createdAt: true, correct: true },
-    }),
-  ]);
-
-  const week = Array.from({ length: 7 }, (_, i) => {
-    const s = start.getTime() + i * DAY;
-    const inDay = attempts.filter((a) => a.createdAt.getTime() >= s && a.createdAt.getTime() < s + DAY);
-    return {
-      label: new Date(s).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }),
-      total: inDay.length,
-      highlight: inDay.filter((a) => a.correct).length,
-    };
-  });
-
-  return {
-    learner: {
-      name: displayName(top),
-      avatarId: top.avatarId,
-      xp: top.xp,
-      level: levelForXp(top.xp),
-      streakDays: top.streakDays,
-    },
-    stats: {
-      mastered: stats.lessonsCompleted,
-      accuracy: Math.round(stats.overallAccuracy * 100),
-      attempts: stats.totalAttempts,
-    },
-    week,
-    leaders: leaders.map((u) => ({
-      id: u.id,
-      name: displayName(u),
-      avatarId: u.avatarId,
-      xp: u.xp,
-      level: levelForXp(u.xp),
-      streakDays: u.streakDays,
-    })),
-  };
+export function getLandingPreview(): LandingPreview {
+  return PREVIEW;
 }
-
-export const getLandingPreview = unstable_cache(
-  async () => {
-    try {
-      return await load();
-    } catch (err) {
-      console.error("[landing-preview] failed", err);
-      return null;
-    }
-  },
-  ["landing-preview-v1"],
-  { revalidate: 3600 },
-);
