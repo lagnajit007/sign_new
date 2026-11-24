@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { EmptyState as ArcEmptyState } from "@/components/arc/empty-state/empty-state";
 
 /* Small, server-safe building blocks for app screens. They use the Sanjog
    token utilities (bg-panel, text-fg, border-line …) defined in globals.css,
@@ -40,36 +41,6 @@ export function Panel({
       )}
       <div className={cn("p-4", bodyClassName)}>{children}</div>
     </Tag>
-  );
-}
-
-export function Stat({
-  label,
-  value,
-  hint,
-  icon,
-  trend,
-}: {
-  label: string;
-  value: ReactNode;
-  hint?: ReactNode;
-  icon?: ReactNode;
-  trend?: ReactNode;
-}) {
-  return (
-    <div className="flex min-w-0 animate-sj-enter flex-col justify-between gap-3 rounded-xl border border-line bg-panel p-4">
-      <div className="flex items-center justify-between gap-2 text-xs text-fg-muted">
-        <span className="flex items-center gap-1.5 truncate">
-          {icon && <span className="text-fg-subtle [&_svg]:size-3.5">{icon}</span>}
-          {label}
-        </span>
-        {trend}
-      </div>
-      <div>
-        <div className="font-display text-2xl font-semibold tabular-nums tracking-tight text-fg">{value}</div>
-        {hint && <div className="mt-1 truncate text-xs text-fg-subtle">{hint}</div>}
-      </div>
-    </div>
   );
 }
 
@@ -124,30 +95,24 @@ export function ProgressBar({ value, className, label }: { value: number; classN
   );
 }
 
+/**
+ * Arc empty state: icon, title, one sentence, one action. One component for
+ * every "nothing here yet" in the dashboard.
+ */
 export function EmptyState({
   title,
   description,
   action,
   icon,
-  illustration,
   className,
 }: {
   title: string;
-  description?: ReactNode;
+  description?: string;
   action?: ReactNode;
   icon?: ReactNode;
-  illustration?: ReactNode;
   className?: string;
 }) {
-  return (
-    <div className={cn("flex flex-col items-center justify-center gap-2 px-6 py-10 text-center", illustration && "py-5", className)}>
-      {icon && <div className="mb-1 grid size-9 place-items-center rounded-lg bg-subtle text-fg-subtle [&_svg]:size-4">{icon}</div>}
-      {illustration && <div className="mb-1 flex w-full justify-center">{illustration}</div>}
-      <p className="text-sm font-medium text-fg">{title}</p>
-      {description && <p className="max-w-sm text-xs leading-relaxed text-fg-subtle">{description}</p>}
-      {action && <div className="mt-2">{action}</div>}
-    </div>
-  );
+  return <ArcEmptyState title={title} description={description ?? ""} action={action} icon={icon} className={cn("py-6", className)} />;
 }
 
 export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => void }) {

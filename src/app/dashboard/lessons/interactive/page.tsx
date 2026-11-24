@@ -14,6 +14,7 @@ import { SCORING_UNAVAILABLE_BANNER } from "@/lib/scoring-policy";
 import { getSignTip } from "./signTips";
 import { usePracticeSession } from "./use-practice-session";
 import { cn } from "@/lib/utils";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 
 // Public-domain ASL hand-shape drawings (see public/signs/LICENSE.md).
 const SIGN_IMAGES = new Set([..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"]);
@@ -76,19 +77,15 @@ export default function InteractiveLessonPage() {
                 </button>
               ))}
             </div>
-            <div role="radiogroup" aria-label="Lesson set" className="flex rounded-lg border border-line bg-subtle p-0.5">
-              {(["alphabet", "number"] as const).map((t) => (
-                <button
-                  key={t}
-                  role="radio"
-                  aria-checked={s.lessonType === t}
-                  onClick={() => s.lessonType !== t && actions.switchLessonType(t)}
-                  className={cn("h-7 rounded-md px-2.5 text-xs font-medium", s.lessonType === t ? "bg-panel text-fg shadow-sm" : "text-fg-subtle hover:text-fg")}
-                >
-                  {t === "alphabet" ? "A–Z" : "0–9"}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              label="Lesson set"
+              options={[
+                { value: "alphabet", label: "A–Z" },
+                { value: "number", label: "0–9" },
+              ]}
+              value={s.lessonType}
+              onValueChange={(t) => t !== s.lessonType && actions.switchLessonType(t as "alphabet" | "number")}
+            />
             <button
               type="button"
               onClick={toggleFullscreen}

@@ -1,5 +1,6 @@
-import { CheckCircle2, Hand, Sparkles, Target } from "lucide-react";
-import { Flame } from "@/components/art/flame";
+import { Award, Hand, Target, Trophy, Users } from "lucide-react";
+import { MetricCard } from "@/components/arc/metric-card/metric-card";
+import { GoalChart } from "@/components/app/goal-chart";
 import { redirect } from "next/navigation";
 import { getOrCreateUser } from "@/lib/user";
 import { computeUserStats, ALPHABET_COUNT, NUMBER_COUNT } from "@/lib/stats";
@@ -8,8 +9,6 @@ import { levelForXp, nextLevelXp, totalXpForLevel } from "@/lib/gamification";
 import { activityUserWhere, displayName, leaderboardUserWhere, publicUserSelect } from "@/lib/community";
 import { challengeCount, completedThisPeriod } from "@/lib/challenges";
 import { Avatar } from "@/components/app/avatar";
-import { ActivityBars, Sparkline } from "@/components/app/charts";
-import { IsoFigure } from "@/components/iso/IsoFigure";
 import {
   Badge,
   ButtonLink,
@@ -18,7 +17,6 @@ import {
   PageBody,
   Panel,
   ProgressBar,
-  Stat,
   timeAgo,
 } from "@/components/app/primitives";
 
@@ -36,11 +34,12 @@ export default async function OverviewPage() {
   const now = new Date();
   const todayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const weekStart = new Date(todayStart.getTime() - 6 * DAY);
+  const prevWeekStart = new Date(weekStart.getTime() - 7 * DAY);
 
   const [stats, weekAttempts, mastered, leaders, feed, challenges, userChallenges, recentUnlocks] = await Promise.all([
     computeUserStats(user.id),
     prisma.recognitionAttempt.findMany({
-      where: { userId: user.id, createdAt: { gte: weekStart } },
+      where: { userId: user.id, createdAt: { gte: prevWeekStart } },
       select: { createdAt: true, correct: true },
     }),
     prisma.signProgress.findMany({ where: { userId: user.id, completed: true }, select: { signLabel: true } }),
@@ -69,18 +68,24 @@ export default async function OverviewPage() {
   const rank =
     (await prisma.user.count({ where: { AND: [leaderboardUserWhere(), { xp: { gt: user.xp } }] } })) + 1;
 
-  // Week buckets (UTC days).
+  // Week buckets (UTC days), plus last week for the accuracy comparison.
   const week = Array.from({ length: 7 }, (_, i) => {
     const start = new Date(weekStart.getTime() + i * DAY);
     const inDay = weekAttempts.filter((a) => a.createdAt >= start && a.createdAt.getTime() < start.getTime() + DAY);
     return {
+      key: start.toISOString().slice(0, 10),
       label: start.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }),
-      total: inDay.length,
-      highlight: inDay.filter((a) => a.correct).length,
+      attempts: inDay.length,
+      correct: inDay.filter((a) => a.correct).length,
     };
   });
-  const todayCorrect = week[6].highlight;
-  const weekCorrect = week.reduce((s, d) => s + d.highlight, 0);
+  const todayCorrect = week[6].correct;
+  const weekCorrect = week.reduce((s, d) => s + d.correct, 0);
+  const weekTotal = week.reduce((s, d) => s + d.attempts, 0);
+  const prev = weekAttempts.filter((a) => a.createdAt < weekStart);
+  const weekAcc = weekTotal ? Math.round((weekCorrect / weekTotal) * 100) : null;
+  const prevAcc = prev.length ? Math.round((prev.filter((a) => a.correct).length / prev.length) * 100) : null;
+  const accDelta = weekAcc !== null && prevAcc !== null ? weekAcc - prevAcc : null;
 
   const masteredSet = new Set(mastered.map((m) => m.signLabel));
   const nextSign = ORDER.find((s) => !masteredSet.has(s)) ?? null;
@@ -121,55 +126,49 @@ export default async function OverviewPage() {
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Key numbers">
+        <MetricCard
           label="Total XP"
-          icon={<Sparkles />}
-          value={user.xp.toLocaleString()}
-          hint={`Level ${level} · ${Math.max(0, next - user.xp).toLocaleString()} XP to level ${level + 1}`}
-          trend={<Sparkline values={week.map((d) => d.highlight)} />}
+          value={user.xp}
+          context={`Level ${level} · ${Math.max(0, next - user.xp).toLocaleString()} XP to level ${level + 1}`}
         />
-        <Stat
+        <MetricCard
           label="Streak"
-          icon={<Flame animated={user.streakDays > 0} dim={user.streakDays === 0} />}
-          value={`${user.streakDays} day${user.streakDays === 1 ? "" : "s"}`}
-          hint={todayCorrect > 0 ? "Practised today" : "Practise today to keep it going"}
+          value={user.streakDays}
+          suffix={user.streakDays === 1 ? " day" : " days"}
+          context={todayCorrect > 0 ? "Practised today" : "Practise today to keep it going"}
         />
-        <Stat
+        <MetricCard
           label="Signs mastered"
-          icon={<CheckCircle2 />}
-          value={
-            <>
-              {stats.lessonsCompleted}
-              <span className="text-base font-normal text-fg-subtle"> / {ALPHABET_COUNT + NUMBER_COUNT}</span>
-            </>
-          }
-          hint={`${stats.alphabetCompleted} letters · ${stats.numberCompleted} numbers`}
+          value={stats.lessonsCompleted}
+          suffix={" / " + (ALPHABET_COUNT + NUMBER_COUNT)}
+          context={`${stats.alphabetCompleted} letters · ${stats.numberCompleted} numbers`}
         />
-        <Stat
-          label="Accuracy"
-          icon={<Target />}
-          value={stats.totalAttempts ? `${Math.round(stats.overallAccuracy * 100)}%` : "—"}
-          hint={`${stats.correctAttempts.toLocaleString()} of ${stats.totalAttempts.toLocaleString()} attempts`}
+        <MetricCard
+          label="Accuracy this week"
+          value={weekAcc ?? 0}
+          suffix="%"
+          context={weekTotal ? `${weekCorrect} of ${weekTotal} attempts` : "No attempts this week"}
+          change={accDelta === null ? undefined : `${accDelta >= 0 ? "+" : "−"}${Math.abs(accDelta)} pts`}
         />
-      </div>
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel
           className="lg:col-span-2"
           title="This week"
-          description="Recognition attempts per day (UTC)"
+          description={`Correct signs per day against your goal of ${DAILY_GOAL} (UTC)`}
           action={<ButtonLink variant="ghost" href="/dashboard/progress">View progress</ButtonLink>}
         >
           {stats.totalAttempts === 0 ? (
             <EmptyState
+              icon={<Hand />}
               title="No practice yet"
               description="Each sign you try with the camera shows up here."
-              illustration={<IsoFigure name="dashboard-practice" />}
               action={<ButtonLink variant="primary" href="/dashboard/lessons">Browse lessons</ButtonLink>}
             />
           ) : (
-            <ActivityBars data={week} height={150} />
+            <GoalChart days={week} goal={DAILY_GOAL} height={190} />
           )}
         </Panel>
 
@@ -198,15 +197,15 @@ export default async function OverviewPage() {
                 </div>
                 <ProgressBar value={(todayCorrect / DAILY_GOAL) * 100} label="Daily goal" />
               </div>
-              <ButtonLink variant="primary" href={`/dashboard/lessons/interactive?set=${nextSet}&sign=${nextSign}`}>
+              <ButtonLink variant="secondary" href={`/dashboard/lessons/interactive?set=${nextSet}&sign=${nextSign}`}>
                 Start practice
               </ButtonLink>
             </div>
           ) : (
             <EmptyState
+              icon={<Award />}
               title="Course complete"
               description="You've mastered every sign. Keep practising to hold your streak."
-              illustration={<IsoFigure name="dashboard-course-complete" />}
             />
           )}
         </Panel>
@@ -222,9 +221,9 @@ export default async function OverviewPage() {
         >
           {leaders.length === 0 ? (
             <EmptyState
+              icon={<Trophy />}
               title="No learners yet"
               description="Be the first on the board."
-              illustration={<IsoFigure name="dashboard-leaderboard" />}
             />
           ) : (
             <table className="w-full text-[13px]">
@@ -265,9 +264,9 @@ export default async function OverviewPage() {
         >
           {openChallenges.length === 0 ? (
             <EmptyState
+              icon={<Target />}
               title="All caught up"
               description="New daily challenges start at midnight UTC."
-              illustration={<IsoFigure name="dashboard-challenges" />}
             />
           ) : (
             <ul className="space-y-4">
@@ -302,9 +301,9 @@ export default async function OverviewPage() {
         >
           {feed.length === 0 ? (
             <EmptyState
+              icon={<Users />}
               title="It's quiet here"
               description="Signs other learners master will show up here."
-              illustration={<IsoFigure name="dashboard-community" />}
             />
           ) : (
             <ul>
@@ -326,9 +325,9 @@ export default async function OverviewPage() {
         <Panel title="Recent achievements" action={<ButtonLink variant="ghost" href="/dashboard/achievements">All</ButtonLink>}>
           {recentUnlocks.length === 0 ? (
             <EmptyState
-              title="None yet"
+              icon={<Award />}
+              title="No achievements yet"
               description="Master your first sign to earn “First Step”."
-              illustration={<IsoFigure name="dashboard-achievements" />}
             />
           ) : (
             <ul className="space-y-3">

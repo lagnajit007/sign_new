@@ -189,7 +189,7 @@ export function DashboardMenuRadioItem({ className, children, onFocus, onBlur, .
 export function DashboardMenuLabel({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Label>) {
   return (
     <DropdownMenuPrimitive.Label
-      className={cn("px-2.5 pb-2 pt-2.5 text-[11px] font-medium uppercase leading-none tracking-[1px] text-(--obsidian-dashboard-shell-text-subtle)", className)}
+      className={cn("px-2.5 pb-2 pt-2.5 text-xs font-medium leading-none text-(--obsidian-dashboard-shell-text-subtle)", className)}
       {...props}
     />
   );
@@ -950,7 +950,7 @@ function NavSection({ title, items, activeItemId, pillId, onSelect, isQuiet = fa
   return (
     <div className={cn("flex flex-col gap-1 p-3", className)}>
       {title && (
-        <span id={titleId} className="block py-1 text-xs font-medium uppercase leading-none tracking-[1px] text-(--obsidian-dashboard-shell-text-subtle)">
+        <span id={titleId} className="block py-1 text-xs font-medium leading-none text-(--obsidian-dashboard-shell-text-subtle)">
           {title}
         </span>
       )}

@@ -208,3 +208,39 @@ export async function POST(request: Request) {
     return apiError('Failed to record attempt', 500);
   }
 }
+
+/**
+ * The signed-in learner's attempts, newest first, for the Recent attempts list.
+ * `?result=correct|missed&type=letter|number&date=YYYY-MM-DD&limit=1..100`
+ */
+export async function GET(request: Request) {
+  const user = await getOrCreateUser();
+  if (!user) return apiError('Unauthorized', 401);
+
+  const url = new URL(request.url);
+  const result = url.searchParams.get('result');
+  const type = url.searchParams.get('type');
+  const date = url.searchParams.get('date');
+  const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 50, 1), 100);
+  if (result && result !== 'correct' && result !== 'missed') return apiError('result must be correct or missed', 400);
+  if (type && type !== 'letter' && type !== 'number') return apiError('type must be letter or number', 400);
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return apiError('date must be YYYY-MM-DD', 400);
+
+  const start = date ? new Date(`${date}T00:00:00Z`) : null;
+  const attempts = await prisma.recognitionAttempt.findMany({
+    where: {
+      userId: user.id,
+      ...(result ? { correct: result === 'correct' } : {}),
+      ...(type ? { lessonType: type === 'letter' ? 'alphabet' : 'number' } : {}),
+      ...(start ? { createdAt: { gte: start, lt: new Date(start.getTime() + 86_400_000) } } : {}),
+    },
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+    select: { id: true, signLabel: true, lessonType: true, predictedLabel: true, confidence: true, correct: true, createdAt: true },
+  });
+
+  return NextResponse.json({
+    error: null,
+    attempts: attempts.map((a) => ({ ...a, confidence: Math.round(a.confidence * 100) })),
+  });
+}

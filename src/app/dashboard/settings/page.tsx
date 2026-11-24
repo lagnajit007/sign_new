@@ -5,7 +5,8 @@ import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { sendJson, useApi } from "@/hooks/use-api";
 import { ErrorState, PageBody, Panel, Skeleton } from "@/components/app/primitives";
-import { cn } from "@/lib/utils";
+import { Switch as ArcSwitch } from "@/components/arc/switch/switch";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 
 interface Settings {
   reducedMotion: boolean;
@@ -27,25 +28,6 @@ function Row({ title, description, children }: { title: string; description?: st
   );
 }
 
-function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={cn("relative h-5 w-9 rounded-full transition-colors", checked ? "bg-brand" : "bg-line-strong")}
-    >
-      <span
-        className={cn(
-          "absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-sm transition-transform",
-          checked && "translate-x-4",
-        )}
-      />
-    </button>
-  );
-}
-
 function Segmented<T extends string>({
   value,
   options,
@@ -57,21 +39,7 @@ function Segmented<T extends string>({
   onChange: (v: T) => void;
   label: string;
 }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-lg border border-line p-0.5 text-xs">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          role="radio"
-          aria-checked={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={cn("h-6 rounded-md px-2.5 font-medium text-fg-muted", value === o.value ? "bg-subtle text-fg" : "hover:text-fg")}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
+  return <SegmentedControl label={label} options={options} value={value} onValueChange={(v) => onChange(v as T)} />;
 }
 
 export default function SettingsPage() {
@@ -129,7 +97,8 @@ export default function SettingsPage() {
   }
 
   return (
-    <PageBody className="max-w-3xl space-y-4">
+    <PageBody>
+      <div className="max-w-3xl space-y-4">
       <Panel title="Appearance">
         <Row title="Theme" description="Follows your device when set to System.">
           {mounted && (
@@ -158,7 +127,7 @@ export default function SettingsPage() {
           />
         </Row>
         <Row title="Reduce motion" description="Turns off animated transitions in the app.">
-          <Switch label="Reduce motion" checked={settings.reducedMotion} onChange={(v) => update({ reducedMotion: v })} />
+          <ArcSwitch aria-label="Reduce motion" checked={settings.reducedMotion} onCheckedChange={(v) => update({ reducedMotion: v })} />
         </Row>
       </Panel>
 
@@ -175,14 +144,10 @@ export default function SettingsPage() {
           />
         </Row>
         <Row title="Show me on the leaderboard">
-          <Switch
-            label="Show me on the leaderboard"
-            checked={settings.showLeaderboard}
-            onChange={(v) => update({ showLeaderboard: v })}
-          />
+          <ArcSwitch aria-label="Show me on the leaderboard" checked={settings.showLeaderboard} onCheckedChange={(v) => update({ showLeaderboard: v })} />
         </Row>
         <Row title="Share my activity" description="Your correct signs appear in the community feed.">
-          <Switch label="Share my activity" checked={settings.showActivity} onChange={(v) => update({ showActivity: v })} />
+          <ArcSwitch aria-label="Share my activity" checked={settings.showActivity} onCheckedChange={(v) => update({ showActivity: v })} />
         </Row>
       </Panel>
 
@@ -193,6 +158,7 @@ export default function SettingsPage() {
           (sign, confidence, time) is saved to your account.
         </p>
       </Panel>
+      </div>
     </PageBody>
   );
 }

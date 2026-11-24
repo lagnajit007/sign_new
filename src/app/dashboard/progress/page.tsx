@@ -1,55 +1,79 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { CheckCircle2, Sparkles, Target } from "lucide-react";
-import { Flame } from "@/components/art/flame";
+import { Suspense, useState } from "react";
+import { BookOpen, CalendarDays, Hand, ListChecks } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
-import { ActivityBars } from "@/components/app/charts";
-import { IsoFigure } from "@/components/iso/IsoFigure";
-import {
-  Badge,
-  ButtonLink,
-  EmptyState,
-  ErrorState,
-  PageBody,
-  Panel,
-  ProgressBar,
-  Skeleton,
-  Stat,
-  timeAgo,
-} from "@/components/app/primitives";
-import { cn } from "@/lib/utils";
+import { useUrlState } from "@/hooks/use-url-state";
+import { MetricCard } from "@/components/arc/metric-card/metric-card";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
+import { LineChart } from "@/components/arc/line-chart/line-chart";
+import { ActivityHeatmap } from "@/components/arc/activity-heatmap/activity-heatmap";
+import { Progress as ProgressMeter } from "@/components/arc/progress/progress";
+import { DonutChart } from "@/components/arc/donut-chart/donut-chart";
+import { SortableDataTable } from "@/components/arc/sortable-data-table/sortable-data-table";
+import { FilterToolbar, type FilterChip, type FilterField } from "@/components/arc/filter-toolbar/filter-toolbar";
+import { Skyline } from "@/components/app/skyline";
+import { ViewToggle } from "@/components/app/view-toggle";
+import { Badge, ButtonLink, EmptyState, ErrorState, PageBody, Panel, Skeleton, timeAgo } from "@/components/app/primitives";
 
 type Range = "week" | "month" | "year";
 
 interface ProgressResponse {
   range: Range;
-  activityData: { label: string; attempts: number; correct: number }[];
+  series: { key: string; label: string; correct: number; attempts: number; previousCorrect: number }[];
+  totals: {
+    correct: number;
+    attempts: number;
+    accuracy: number | null;
+    previousCorrect: number;
+    previousAccuracy: number | null;
+    correctChange: number | null;
+    accuracyChange: number | null;
+  };
+  heatmap: { date: string; count: number }[];
+  longestStreak: number;
+  funnel: Record<"alphabet" | "number", { attempted: number; recognised: number; mastered: number }>;
   completionData: { id: string; name: string; total: number; completed: number }[];
-  recentActivity: {
-    id: string;
-    signLabel: string;
-    lessonType: string;
-    predictedLabel: string;
-    correct: boolean;
-    confidence: number;
-    createdAt: string;
-  }[];
   weakSigns: { signLabel: string; lessonType: string; bestAccuracy: number; attempts: number }[];
   summary: { xp: number; lessonsCompleted: number; accuracy: number; streakDays: number; totalAttempts: number };
 }
 
-const RANGES: { id: Range; label: string; caption: string }[] = [
-  { id: "week", label: "7 days", caption: "Last 7 days" },
-  { id: "month", label: "30 days", caption: "Last 30 days" },
-  { id: "year", label: "12 months", caption: "Last 12 months" },
+interface Attempt {
+  id: string;
+  signLabel: string;
+  lessonType: string;
+  predictedLabel: string;
+  confidence: number;
+  correct: boolean;
+  createdAt: string;
+}
+
+const RANGES = [
+  { value: "week", label: "7 days" },
+  { value: "month", label: "30 days" },
+  { value: "year", label: "12 months" },
 ];
+const PERIOD: Record<Range, string> = { week: "this week", month: "the last 30 days", year: "the last 12 months" };
+const IN_PERIOD: Record<Range, string> = { week: "this week", month: "in the last 30 days", year: "in the last 12 months" };
+const PREV: Record<Range, string> = { week: "last week", month: "the 30 days before", year: "the year before" };
+const signed = (n: number, unit = "") => `${n >= 0 ? "+" : "−"}${Math.abs(n)}${unit}`;
+const dayLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
 export default function ProgressPage() {
-  const [range, setRange] = useState<Range>("week");
+  return (
+    <Suspense fallback={<PageBody><Skeleton className="h-[480px] w-full rounded-xl" /></PageBody>}>
+      <Progress />
+    </Suspense>
+  );
+}
+
+function Progress() {
+  const [range, setRange] = useUrlState<Range>("range", "week", { allowed: ["week", "month", "year"] });
+  const [mode, setMode] = useUrlState<"2d" | "3d">("history", "2d", { allowed: ["2d", "3d"], persistKey: "progress.history" });
+  const [funnelSet, setFunnelSet] = useState<"alphabet" | "number">("alphabet");
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const { data, error, loading, reload } = useApi<ProgressResponse>(`/api/progress?range=${range}`);
-  const caption = RANGES.find((r) => r.id === range)!.caption;
 
   if (error) {
     return (
@@ -61,175 +85,312 @@ export default function ProgressPage() {
     );
   }
 
+  const ready = !!data && !(loading && !data);
+  const t = data?.totals;
   const s = data?.summary;
-  const rangeAttempts = data?.activityData.reduce((n, d) => n + d.attempts, 0) ?? 0;
-  const rangeCorrect = data?.activityData.reduce((n, d) => n + d.correct, 0) ?? 0;
+  const neverPractised = ready && s?.totalAttempts === 0;
 
   return (
     <PageBody className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {loading && !data ? (
-          [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[104px] rounded-xl" />)
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[13px] text-fg-subtle">
+          {ready && t ? `${t.correct} correct of ${t.attempts} attempts ${IN_PERIOD[range]} (UTC)` : "Loading your progress"}
+        </p>
+        <SegmentedControl label="Time range" options={RANGES} value={range} onValueChange={(v) => setRange(v as Range)} />
+      </div>
+
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Key numbers" aria-busy={!ready}>
+        {!ready || !t || !s ? (
+          [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[118px] rounded-xl" />)
         ) : (
           <>
-            <Stat label="Total XP" icon={<Sparkles />} value={s?.xp.toLocaleString() ?? "0"} />
-            <Stat label="Streak" icon={<Flame animated={(s?.streakDays ?? 0) > 0} dim={(s?.streakDays ?? 0) === 0} />} value={`${s?.streakDays ?? 0} days`} />
-            <Stat label="Signs mastered" icon={<CheckCircle2 />} value={`${s?.lessonsCompleted ?? 0} / 36`} />
-            <Stat
+            <MetricCard
+              label="Correct signs"
+              value={t.correct}
+              context={`vs ${t.previousCorrect} in ${PREV[range]}`}
+              change={t.correctChange === null ? undefined : signed(t.correctChange, "%")}
+            />
+            <MetricCard
               label="Accuracy"
-              icon={<Target />}
-              value={s?.totalAttempts ? `${s.accuracy}%` : "—"}
-              hint={`${s?.totalAttempts ?? 0} attempts all-time`}
+              value={t.accuracy ?? 0}
+              suffix="%"
+              context={t.attempts ? `${t.correct} of ${t.attempts} attempts` : "No attempts in this period"}
+              change={t.accuracyChange === null ? undefined : signed(t.accuracyChange, " pts")}
+            />
+            <MetricCard label="Signs mastered" value={s.lessonsCompleted} suffix={" / 36"} context={`${s.totalAttempts.toLocaleString()} attempts all-time`} />
+            <MetricCard
+              label="Streak"
+              value={s.streakDays}
+              suffix={s.streakDays === 1 ? " day" : " days"}
+              context={`Longest this year: ${data.longestStreak} days`}
             />
           </>
         )}
-      </div>
+      </section>
 
-      <Panel
-        title="Activity"
-        description={`${caption} · ${rangeCorrect} correct of ${rangeAttempts} attempts (UTC)`}
-        action={
-          <div role="radiogroup" aria-label="Time range" className="flex rounded-lg border border-line p-0.5 text-xs">
-            {RANGES.map((r) => (
-              <button
-                key={r.id}
-                role="radio"
-                aria-checked={range === r.id}
-                onClick={() => setRange(r.id)}
-                className={cn(
-                  "h-6 rounded-md px-2 font-medium text-fg-muted transition-colors",
-                  range === r.id ? "bg-subtle text-fg" : "hover:text-fg",
-                )}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-        }
-      >
-        {loading && !data ? (
-          <Skeleton className="h-[200px] w-full" />
-        ) : rangeAttempts === 0 ? (
+      <Panel title="Correct signs" description={`${PERIOD[range][0].toUpperCase()}${PERIOD[range].slice(1)} compared with ${PREV[range]}`}>
+        {!ready ? (
+          <Skeleton className="h-[240px] w-full" />
+        ) : neverPractised ? (
           <EmptyState
-            title="No attempts in this period"
-            description="Mark a day on the calendar to see how a steady practice habit grows."
-            illustration={<IsoFigure name="progress-activity" />}
+            icon={<Hand />}
+            title="No practice yet"
+            description="Your correct signs will chart here, next to the period before."
             action={<ButtonLink variant="primary" href="/dashboard/lessons">Practise a sign</ButtonLink>}
           />
         ) : (
-          <ActivityBars
-            data={(data?.activityData ?? []).map((d) => ({ label: d.label, total: d.attempts, highlight: d.correct }))}
-            height={200}
+          <LineChart
+            label="Correct signs"
+            data={data.series.map((d) => ({ key: d.key, label: d.label, values: { correct: d.correct, previous: d.previousCorrect, attempts: d.attempts } }))}
+            series={[
+              { key: "correct", label: "This period", area: true },
+              { key: "previous", label: "Previous period", dashed: true },
+              { key: "attempts", label: "Attempts" },
+            ]}
+            defaultHiddenSeries={["attempts"]}
+            categoryLabel={range === "year" ? "Month" : "Day"}
+            unit="signs"
+            height={240}
+            formatValue={(v) => `${Math.round(v)}`}
           />
         )}
       </Panel>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Panel title="Course completion">
-          {loading && !data ? (
-            <Skeleton className="h-[280px] w-full" />
-          ) : s?.lessonsCompleted === 0 ? (
-            <EmptyState
-              title="No signs mastered yet"
-              description="Choose a tile, then start with a sign that feels familiar."
-              illustration={<IsoFigure name="progress-mastery" />}
-              action={<ButtonLink variant="primary" href="/dashboard/lessons">Browse lessons</ButtonLink>}
+      <Panel
+        title="Practice history"
+        description={mode === "3d" ? "Last 26 weeks, one bar per day. Select a day to see its attempts." : "Correct signs per day over the last year. Select a day to see its attempts."}
+        action={
+          <span className="hidden sm:block">
+            <ViewToggle
+              label="History view"
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "2d", label: "2D" },
+                { value: "3d", label: "3D" },
+              ]}
             />
+          </span>
+        }
+      >
+        {!ready ? (
+          <Skeleton className="h-[180px] w-full" />
+        ) : neverPractised ? (
+          <EmptyState icon={<CalendarDays />} title="No practice days yet" description="Each day you sign correctly fills in a square here." />
+        ) : mode === "3d" ? (
+          <>
+            <div className="hidden sm:block">
+              <Skyline days={data.heatmap} selectedDate={selectedDate} onSelectDate={(d) => setSelectedDate((cur) => (cur === d ? null : d))} />
+            </div>
+            <div className="sm:hidden">
+              <ActivityHeatmap days={data.heatmap} label="Practice history" period="Last 12 months" unit={{ one: "correct sign", other: "correct signs" }} weekStartsOn={1} selectedDate={selectedDate} onSelectDate={(d) => setSelectedDate((cur) => (cur === d ? null : d))} />
+            </div>
+          </>
+        ) : (
+          <ActivityHeatmap
+            days={data.heatmap}
+            label="Practice history"
+            period="Last 12 months"
+            unit={{ one: "correct sign", other: "correct signs" }}
+            weekStartsOn={1}
+            selectedDate={selectedDate}
+            onSelectDate={(d) => setSelectedDate((cur) => (cur === d ? null : d))}
+          />
+        )}
+      </Panel>
+
+      <div className="grid gap-4 lg:grid-cols-5">
+        <Panel
+          className="lg:col-span-3"
+          title="From first try to mastered"
+          description="Distinct signs attempted, recognised at least once, and mastered"
+          action={
+            <SegmentedControl
+              label="Sign set"
+              options={[
+                { value: "alphabet", label: "Letters" },
+                { value: "number", label: "Numbers" },
+              ]}
+              value={funnelSet}
+              onValueChange={(v) => setFunnelSet(v as "alphabet" | "number")}
+            />
+          }
+        >
+          {!ready ? (
+            <Skeleton className="h-[200px] w-full" />
           ) : (
-            <ul className="space-y-4">
-              {(data?.completionData ?? []).map((c) => (
-                <li key={c.id}>
-                  <div className="mb-1.5 flex justify-between text-[13px]">
-                    <span className="text-fg">{c.name}</span>
-                    <span className="tabular-nums text-fg-subtle">
-                      {c.completed}/{c.total}
-                    </span>
-                  </div>
-                  <ProgressBar value={(c.completed / c.total) * 100} label={`${c.name} completion`} />
-                </li>
-              ))}
+            <ul className="space-y-5 py-2">
+              {(
+                [
+                  ["attempted", "Attempted", "Tried at least once"],
+                  ["recognised", "Recognised", "Read correctly at least once"],
+                  ["mastered", "Mastered", "Held steady to completion"],
+                ] as const
+              ).map(([key, title, hint]) => {
+                const total = funnelSet === "alphabet" ? 26 : 10;
+                const value = data.funnel[funnelSet][key];
+                return (
+                  <li key={key}>
+                    <div className="mb-2 flex items-baseline justify-between gap-3 text-[13px]">
+                      <span>
+                        <span className="font-medium text-fg">{title}</span> <span className="text-fg-subtle">{hint}</span>
+                      </span>
+                      <span className="tabular-nums text-fg-muted">
+                        {value} / {total}
+                      </span>
+                    </div>
+                    <ProgressMeter value={value} max={total} aria-label={`${title}: ${value} of ${total}`} />
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Panel>
 
-        <Panel title="Needs practice" description="Attempted but not yet mastered, lowest confidence first" className="lg:col-span-2" bodyClassName="p-0">
-          {loading && !data ? (
-            <Skeleton className="m-4 h-[240px]" />
-          ) : (data?.weakSigns.length ?? 0) === 0 ? (
-            <EmptyState
-              title="Nothing flagged"
-              description="Signs you attempt but haven't mastered will appear here."
-              illustration={<IsoFigure name="progress-needs-practice" />}
-            />
+        <Panel className="lg:col-span-2" title="Course completion" description="Mastered signs across both sets">
+          {!ready ? (
+            <Skeleton className="h-[200px] w-full" />
           ) : (
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="border-b border-line text-left text-xs text-fg-subtle">
-                  <th className="px-4 py-2 font-normal">Sign</th>
-                  <th className="px-2 py-2 font-normal">Best confidence</th>
-                  <th className="px-2 py-2 font-normal">Attempts</th>
-                  <th className="px-4 py-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {data!.weakSigns.map((w) => (
-                  <tr key={w.signLabel} className="border-b border-line last:border-0">
-                    <td className="px-4 py-2.5 font-medium text-fg">{w.signLabel}</td>
-                    <td className="px-2 py-2.5 tabular-nums text-fg-muted">{w.bestAccuracy}%</td>
-                    <td className="px-2 py-2.5 tabular-nums text-fg-muted">{w.attempts}</td>
-                    <td className="px-4 py-2.5 text-right">
-                      <Link
-                        className="text-xs font-medium text-brand hover:underline"
-                        href={`/dashboard/lessons/interactive?set=${w.lessonType}&sign=${w.signLabel}`}
-                      >
-                        Practise
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            (s?.lessonsCompleted ?? 0) === 0 ? (
+              <EmptyState icon={<BookOpen />} title="No signs mastered yet" description="Mastered letters and numbers fill this in." />
+            ) : (
+              <DonutChart
+                label="Mastered signs"
+                unit="signs"
+                totalLabel="mastered of 36"
+                size={168}
+                data={[
+                  { key: "letters", label: "Letters", value: data.completionData.find((c) => c.id === "alphabet")?.completed ?? 0 },
+                  { key: "numbers", label: "Numbers", value: data.completionData.find((c) => c.id === "number")?.completed ?? 0 },
+                ]}
+              />
+            )
           )}
         </Panel>
       </div>
 
-      <Panel title="Recent attempts" bodyClassName="p-0">
-        {loading && !data ? (
-          <Skeleton className="m-4 h-[220px]" />
-        ) : (data?.recentActivity.length ?? 0) === 0 ? (
-          <EmptyState
-            title="No attempts yet"
-            description="Your practice history will appear here."
-            illustration={<IsoFigure name="progress-recent-attempts" />}
-            action={<ButtonLink variant="primary" href="/dashboard/lessons">Practise a sign</ButtonLink>}
-          />
+      <Panel title="Needs practice" description="Attempted but not yet mastered, lowest confidence first" bodyClassName="p-0">
+        {!ready ? (
+          <Skeleton className="m-4 h-[200px]" />
+        ) : data.weakSigns.length === 0 ? (
+          <EmptyState icon={<ListChecks />} title="Nothing to work on" description="Signs you try but haven't mastered yet will show up here." />
         ) : (
-          <table className="w-full text-[13px]">
-            <thead>
-              <tr className="border-b border-line text-left text-xs text-fg-subtle">
-                <th className="px-4 py-2 font-normal">Target</th>
-                <th className="px-2 py-2 font-normal">Recognised as</th>
-                <th className="px-2 py-2 font-normal">Confidence</th>
-                <th className="px-2 py-2 font-normal">Result</th>
-                <th className="px-4 py-2 text-right font-normal">When</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data!.recentActivity.map((a) => (
-                <tr key={a.id} className="border-b border-line last:border-0">
-                  <td className="px-4 py-2.5 font-medium text-fg">{a.signLabel}</td>
-                  <td className="px-2 py-2.5 text-fg-muted">{a.predictedLabel}</td>
-                  <td className="px-2 py-2.5 tabular-nums text-fg-muted">{a.confidence}%</td>
-                  <td className="px-2 py-2.5">
-                    {a.correct ? <Badge tone="positive">Correct</Badge> : <Badge tone="neutral">Missed</Badge>}
-                  </td>
-                  <td className="px-4 py-2.5 text-right text-xs text-fg-subtle">{timeAgo(a.createdAt)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <SortableDataTable
+              caption="Signs that need practice"
+              rowKey="signLabel"
+              rows={data.weakSigns as unknown as Record<string, unknown>[]}
+              defaultSort={{ key: "bestAccuracy", direction: "asc" }}
+              itemName={{ one: "sign", other: "signs" }}
+              columns={[
+                { key: "signLabel", label: "Sign", render: (v) => <span className="font-medium text-fg">{String(v)}</span> },
+                { key: "bestAccuracy", label: "Best confidence", numeric: true, sortable: true, render: (v) => `${v}%` },
+                { key: "attempts", label: "Attempts", numeric: true, sortable: true },
+                {
+                  key: "practise",
+                  label: "",
+                  render: (_v, row) => (
+                    <Link className="text-xs font-medium text-brand hover:underline" href={`/dashboard/lessons/interactive?set=${row.lessonType}&sign=${row.signLabel}`}>
+                      Practise
+                    </Link>
+                  ),
+                },
+              ]}
+            />
+          </div>
         )}
       </Panel>
+
+      <RecentAttempts selectedDate={selectedDate} onClearDate={() => setSelectedDate(null)} disabled={neverPractised} />
     </PageBody>
+  );
+}
+
+const FIELDS: FilterField[] = [
+  { id: "result", label: "Result", options: [{ value: "correct", label: "Correct" }, { value: "missed", label: "Missed" }] },
+  { id: "type", label: "Set", options: [{ value: "letter", label: "Letters" }, { value: "number", label: "Numbers" }] },
+];
+
+function RecentAttempts({ selectedDate, onClearDate, disabled }: { selectedDate: string | null; onClearDate: () => void; disabled: boolean }) {
+  const [view, setView] = useUrlState<"table" | "cards">("attempts", "table", { allowed: ["table", "cards"], persistKey: "progress.attempts.view", mobileFallback: "cards" });
+  const [filters, setFilters] = useState<FilterChip[]>([]);
+  const result = filters.find((f) => f.id === "result")?.value;
+  const type = filters.find((f) => f.id === "type")?.value;
+  const qs = new URLSearchParams({ limit: "30", ...(result ? { result } : {}), ...(type ? { type } : {}), ...(selectedDate ? { date: selectedDate } : {}) });
+  const { data, loading, error, reload } = useApi<{ attempts: Attempt[] }>(`/api/attempts?${qs}`);
+  const chips: FilterChip[] = [...filters, ...(selectedDate ? [{ id: "date", label: "Day", value: dayLabel(selectedDate) }] : [])];
+  const rows = data?.attempts ?? [];
+
+  return (
+    <Panel
+      title="Recent attempts"
+      description={selectedDate ? `Attempts on ${dayLabel(selectedDate)}` : "Your latest 30 attempts"}
+      action={<ViewToggle label="Attempts view" value={view} onChange={setView} options={[{ value: "table", label: "Table" }, { value: "cards", label: "Cards" }]} />}
+      bodyClassName="p-0"
+    >
+      {!disabled && (
+        <div className="border-b border-line px-4 py-3">
+          <FilterToolbar
+            label="Attempt filters"
+            filters={chips}
+            onRemove={(id) => (id === "date" ? onClearDate() : setFilters((f) => f.filter((x) => x.id !== id)))}
+            onClearAll={() => {
+              setFilters([]);
+              onClearDate();
+            }}
+            addFilter={{
+              fields: FIELDS,
+              onAdd: (chip) => setFilters((f) => [...f.filter((x) => x.id !== chip.id), chip]),
+            }}
+          />
+        </div>
+      )}
+      {error ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : loading && !data ? (
+        <Skeleton className="m-4 h-[200px]" />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon={<Hand />}
+          title={disabled ? "No attempts yet" : "No attempts match"}
+          description={disabled ? "Every sign you try with the camera is listed here." : "Try removing a filter or picking another day."}
+          action={disabled ? <ButtonLink variant="primary" href="/dashboard/lessons">Practise a sign</ButtonLink> : undefined}
+        />
+      ) : view === "table" ? (
+        <div className="overflow-x-auto">
+          <SortableDataTable
+            caption="Recent attempts"
+            rowKey="id"
+            rows={rows as unknown as Record<string, unknown>[]}
+            itemName={{ one: "attempt", other: "attempts" }}
+            columns={[
+              { key: "signLabel", label: "Target", render: (v) => <span className="font-medium text-fg">{String(v)}</span> },
+              { key: "predictedLabel", label: "Recognised as" },
+              { key: "confidence", label: "Confidence", numeric: true, sortable: true, render: (v) => `${v}%` },
+              { key: "correct", label: "Result", render: (v) => (v ? <Badge tone="positive">Correct</Badge> : <Badge tone="neutral">Missed</Badge>) },
+              { key: "createdAt", label: "When", sortable: true, render: (v) => <span className="text-xs text-fg-subtle">{timeAgo(String(v))}</span> },
+            ]}
+            defaultSort={{ key: "createdAt", direction: "desc" }}
+          />
+        </div>
+      ) : (
+        <ul className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+          {rows.map((a) => (
+            <li key={a.id} className="flex items-center gap-3 rounded-xl border border-line bg-panel p-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-subtle text-lg font-semibold text-fg">{a.signLabel}</span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  {a.correct ? <Badge tone="positive">Correct</Badge> : <Badge tone="neutral">Missed</Badge>}
+                  <span className="text-xs tabular-nums text-fg-subtle">{a.confidence}%</span>
+                </div>
+                <p className="mt-1 truncate text-xs text-fg-subtle">
+                  Read as {a.predictedLabel} · {timeAgo(a.createdAt)}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }

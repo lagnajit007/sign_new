@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['node_modules/', '.next/', 'dist/'],
+    ignores: ['node_modules/', '.next/', 'dist/', 'src/components/arc/'], // Arc is vendored third-party UI
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,

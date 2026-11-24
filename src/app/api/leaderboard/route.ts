@@ -79,5 +79,24 @@ export const GET = withErrorHandling('leaderboard', async (request: Request) => 
     isCurrentUser: u.id === user.id,
   }));
 
-  return NextResponse.json({ error: null, scope: 'global', entries });
+  // Outside the top list: add your own row with your real rank, so "Around me" can find you.
+  let me = entries.find((e) => e.isCurrentUser) ?? null;
+  const visible = !me && (await prisma.user.count({ where: { AND: [where, { id: user.id }] } })) > 0;
+  if (!me && visible) {
+    const above = await prisma.user.count({ where: { AND: [where, { xp: { gt: user.xp } }] } });
+    me = {
+      rank: above + 1,
+      id: user.id,
+      name: displayName(user),
+      username: user.username,
+      points: user.xp,
+      level: levelForXp(user.xp),
+      streakDays: user.streakDays,
+      avatarId: user.avatarId,
+      isDemo: user.isDemo,
+      isCurrentUser: true,
+    };
+  }
+
+  return NextResponse.json({ error: null, scope: 'global', entries, me });
 });

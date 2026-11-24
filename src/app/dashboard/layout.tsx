@@ -178,7 +178,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <MotionConfig reducedMotion={prefs.data?.reducedMotion ? "always" : "user"}>
-      <div className="h-dvh bg-canvas">
+      <div data-surface="app" className="h-dvh bg-canvas">
         <DashboardShell
           brand={brand}
           navigation={NAVIGATION}

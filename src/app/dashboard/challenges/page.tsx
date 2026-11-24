@@ -1,9 +1,12 @@
 "use client";
 
-import { Check, Clock } from "lucide-react";
-import { IsoFigure } from "@/components/iso/IsoFigure";
+import { Suspense } from "react";
+import { Check, Clock, Target } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
-import { Badge, EmptyState, ErrorState, PageBody, Panel, ProgressBar, Skeleton } from "@/components/app/primitives";
+import { useUrlState } from "@/hooks/use-url-state";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
+import { Progress as ProgressMeter } from "@/components/arc/progress/progress";
+import { Badge, EmptyState, ErrorState, PageBody, Panel, Skeleton } from "@/components/app/primitives";
 
 interface Challenge {
   id: string;
@@ -58,7 +61,7 @@ function ChallengeRow({ c }: { c: Challenge }) {
         </div>
         <p className="truncate text-xs text-fg-subtle">{c.description}</p>
         <div className="mt-2 flex items-center gap-2 sm:max-w-sm">
-          <ProgressBar value={c.progress} label={`${c.name} progress`} />
+          <ProgressMeter value={c.progress} aria-label={`${c.name}: ${c.current} of ${c.goal}`} className="flex-1" />
           <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
             {c.current}/{c.goal}
           </span>
@@ -78,7 +81,18 @@ function ChallengeRow({ c }: { c: Challenge }) {
 }
 
 export default function ChallengesPage() {
+  return (
+    <Suspense fallback={<PageBody><Skeleton className="h-[320px] w-full rounded-xl" /></PageBody>}>
+      <Challenges />
+    </Suspense>
+  );
+}
+
+type PeriodFilter = "all" | Challenge["period"];
+
+function Challenges() {
   const { data, error, loading, reload } = useApi<{ challenges: Challenge[] }>("/api/challenges");
+  const [period, setPeriod] = useUrlState<PeriodFilter>("period", "all", { allowed: ["all", "daily", "weekly", "monthly", "none"] });
 
   if (error) {
     return (
@@ -94,24 +108,35 @@ export default function ChallengesPage() {
   const groups = (["daily", "weekly", "monthly", "none"] as const)
     .map((period) => ({ period, items: challenges.filter((c) => c.period === period) }))
     .filter((g) => g.items.length > 0);
+  const shown = groups.filter((g) => period === "all" || g.period === period);
 
   return (
     <PageBody className="space-y-4">
-      <p className="max-w-2xl text-[13px] text-fg-muted">
-        Challenges track your real practice automatically. Daily ones reset at midnight UTC, weekly ones on Monday. Each reward is paid once per period.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-2xl text-[13px] text-fg-muted">
+          Challenges track your real practice automatically. Daily ones reset at midnight UTC, weekly ones on Monday. Each reward is paid once per period.
+        </p>
+        {groups.length > 1 && (
+          <SegmentedControl
+            label="Period"
+            options={[{ value: "all", label: "All" }, ...groups.map((g) => ({ value: g.period, label: PERIOD_TITLES[g.period] }))]}
+            value={period}
+            onValueChange={(v) => setPeriod(v as PeriodFilter)}
+          />
+        )}
+      </div>
       {loading && !data ? (
         [0, 1].map((i) => <Skeleton key={i} className="h-40 rounded-xl" />)
       ) : groups.length === 0 ? (
         <Panel>
           <EmptyState
+            icon={<Target />}
             title="No challenges available"
             description="New practice challenges will appear here when they’re ready."
-            illustration={<IsoFigure name="challenges-empty" />}
           />
         </Panel>
       ) : (
-        groups.map((g) => (
+        shown.map((g) => (
             <Panel
               key={g.period}
               title={PERIOD_TITLES[g.period]}

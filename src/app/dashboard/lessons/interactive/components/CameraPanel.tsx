@@ -1,7 +1,7 @@
 'use client';
 
 import { Camera, CameraOff, RefreshCw, AlertTriangle, ShieldAlert } from 'lucide-react';
-import Button from '@/components/Button';
+import { Button } from '@/components/arc/button/button';
 import { CameraInitLoader } from '@/components/loaders/ProcessLoaders';
 import HandGuideOverlay from './HandGuideOverlay';
 
@@ -68,7 +68,7 @@ export default function CameraPanel({
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 p-4">
           <p className="text-sm text-white mb-3">Click to enable camera feed</p>
           <Button variant="primary" size="sm" onClick={onManualPlay}>
-            Resume Playback
+            Resume playback
           </Button>
         </div>
       )}
@@ -86,7 +86,8 @@ export default function CameraPanel({
           <p className="text-xs text-zinc-400 mb-5 text-center max-w-xs">
             {cameraError ?? "Start it again when you're ready to keep practising."}
           </p>
-          <Button variant="primary" size="sm" icon={Camera} onClick={onStart}>
+          <Button variant="primary" size="sm" onClick={onStart}>
+            <Camera size={16} strokeWidth={1.75} aria-hidden="true" />
             Start camera
           </Button>
         </div>
@@ -128,7 +129,8 @@ export default function CameraPanel({
           <p className="mt-1 mb-5 max-w-xs text-sm text-zinc-400">
             Allow the camera from the icon in your browser&apos;s address bar, then try again.
           </p>
-          <Button variant="secondary" size="sm" icon={RefreshCw} onClick={onRestart}>
+          <Button variant="secondary" size="sm" onClick={onRestart}>
+            <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" />
             Try again
           </Button>
         </div>
@@ -140,7 +142,8 @@ export default function CameraPanel({
           <AlertTriangle className="mb-3 size-7 text-amber-300" aria-hidden />
           <p className="text-base font-semibold">The camera didn&apos;t start</p>
           <p className="mt-1 mb-5 max-w-xs text-sm text-zinc-400">{cameraError || 'Check that no other app is using it, then try again.'}</p>
-          <Button variant="secondary" size="sm" icon={RefreshCw} onClick={onRestart}>
+          <Button variant="secondary" size="sm" onClick={onRestart}>
+            <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" />
             Try again
           </Button>
         </div>

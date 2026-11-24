@@ -28,9 +28,7 @@ const nextConfig: NextConfig = {
       headers: [
         {
           key: 'X-Frame-Options',
-          // The app embeds its own interactive empty-state HTML files. Keep
-          // cross-origin framing blocked while allowing those same-origin frames.
-          value: 'SAMEORIGIN',
+          value: 'DENY',
         },
         {
           key: 'X-Content-Type-Options',

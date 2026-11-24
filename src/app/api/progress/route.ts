@@ -3,32 +3,12 @@ import { prisma } from '@/lib/prisma';
 import { getOrCreateUser } from '@/lib/user';
 import { ALPHABET_COUNT, NUMBER_COUNT, computeUserStats } from '@/lib/stats';
 import { apiError, withErrorHandling } from '@/lib/api';
+import { dailyActivity, longestStreak, masteryFunnel, periodComparison, type Range } from '@/lib/progress-analytics';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-type Range = 'week' | 'month' | 'year';
 const DAY = 86_400_000;
-
-function buckets(range: Range, now: Date) {
-  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  if (range === 'year') {
-    return Array.from({ length: 12 }, (_, i) => {
-      const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 1));
-      const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
-      return { label: start.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }), start, end };
-    });
-  }
-  const days = range === 'month' ? 30 : 7;
-  return Array.from({ length: days }, (_, i) => {
-    const start = new Date(today - (days - 1 - i) * DAY);
-    const label =
-      range === 'week'
-        ? start.toLocaleString('en-US', { weekday: 'short', timeZone: 'UTC' })
-        : start.toLocaleString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-    return { label, start, end: new Date(start.getTime() + DAY) };
-  });
-}
 
 /** Analytics for the progress page. `?range=week|month|year` (UTC buckets). */
 export const GET = withErrorHandling('progress', async (request: Request) => {
@@ -41,26 +21,26 @@ export const GET = withErrorHandling('progress', async (request: Request) => {
   }
   const range: Range = param;
   const now = new Date();
-  const slots = buckets(range, now);
 
-  const [recentAttempts, rangeAttempts, signProgress, stats] = await Promise.all([
+  // One pass over up to two years of attempts: the 12-month view compares with the year before.
+  const since = new Date(now.getTime() - (range === 'year' ? 760 : 366) * DAY);
+  const [recentAttempts, history, signProgress, stats] = await Promise.all([
     prisma.recognitionAttempt.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' },
       take: 10,
     }),
     prisma.recognitionAttempt.findMany({
-      where: { userId: user.id, createdAt: { gte: slots[0].start } },
-      select: { createdAt: true, correct: true },
+      where: { userId: user.id, createdAt: { gte: since } },
+      select: { createdAt: true, correct: true, signLabel: true, lessonType: true },
     }),
     prisma.signProgress.findMany({ where: { userId: user.id } }),
     computeUserStats(user.id),
   ]);
 
-  const activityData = slots.map((s) => {
-    const inSlot = rangeAttempts.filter((a) => a.createdAt >= s.start && a.createdAt < s.end);
-    return { label: s.label, attempts: inSlot.length, correct: inSlot.filter((a) => a.correct).length };
-  });
+  const { series, totals } = periodComparison(history, range, now);
+  const activityData = series.map((d) => ({ label: d.label, attempts: d.attempts, correct: d.correct }));
+  const heatmap = dailyActivity(history, now, 365);
 
   const completionData = [
     { id: 'alphabet', name: 'Alphabet', total: ALPHABET_COUNT, completed: stats.alphabetCompleted },
@@ -89,11 +69,24 @@ export const GET = withErrorHandling('progress', async (request: Request) => {
     }));
 
   const mastered = signProgress.filter((p) => p.completed).map((p) => p.signLabel);
+  const funnel = masteryFunnel(history, mastered);
 
   return NextResponse.json({
     error: null,
     range,
     activityData,
+    series,
+    totals,
+    heatmap,
+    longestStreak: longestStreak(heatmap),
+    funnel,
+    signs: signProgress.map((p) => ({
+      signLabel: p.signLabel,
+      lessonType: p.lessonType,
+      bestAccuracy: Math.round(p.bestAccuracy * 100),
+      attempts: p.attempts,
+      completed: p.completed,
+    })),
     completionData,
     recentActivity,
     weakSigns,
