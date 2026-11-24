@@ -136,6 +136,8 @@ model UserAchievement {
   achievementId String
   progress      Int      @default(0)
   unlockedAt    DateTime?
+  /// Set when the learner pins this (unlocked) achievement to their profile; at most 4.
+  pinnedAt      DateTime?
 
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)

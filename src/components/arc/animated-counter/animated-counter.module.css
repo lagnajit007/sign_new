@@ -10,3 +10,6 @@
 .labelSwap { position: relative; display: block; }
 .symbol { display: inline-block; overflow-x: clip; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Sanjog: keep a suffix's leading space (" / 36"), which an inline-flex row would otherwise collapse. */
+.symbol { white-space: pre; }

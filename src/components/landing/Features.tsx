@@ -56,7 +56,8 @@ const ORDER = [0, 1, 5, 9, 13, 17, 2, 6, 10, 14, 18, 3, 7, 11, 15, 19, 4, 8, 12,
 const DELAY = Object.fromEntries(ORDER.map((p, k) => [p, k * 0.04]));
 
 /** Hero tile: the camera panel hung from the top-right corner, playing a short read. */
-function FeedbackDemo() {
+/** The live-feedback mini scene: a hand is read, then marked correct. Shared with the About page. */
+export function FeedbackDemo() {
   const root = useRef<HTMLDivElement>(null);
   const active = useInView(root, { margin: "-15% 0px" });
   const { beat, reduce } = useBeats(MINI, active, "correct");

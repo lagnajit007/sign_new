@@ -122,7 +122,7 @@ function Progress() {
               label="Streak"
               value={s.streakDays}
               suffix={s.streakDays === 1 ? " day" : " days"}
-              context={`Longest this year: ${data.longestStreak} days`}
+              context={`Longest this year: ${data.longestStreak} ${data.longestStreak === 1 ? "day" : "days"}`}
             />
           </>
         )}

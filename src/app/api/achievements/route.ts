@@ -34,6 +34,7 @@ export const GET = withErrorHandling('achievements', async () => {
       color: ach.color,
       xp: ach.xpReward,
       earned,
+      pinned: Boolean(earned && unlock?.pinnedAt),
       unlockedAt: unlock?.unlockedAt ?? null,
       progress: earned ? 100 : criteriaProgress(ach.criteriaType, ach.criteriaValue, stats),
     };

@@ -13,7 +13,10 @@ export const GET = withErrorHandling('me', async () => {
   const user = await getOrCreateUser();
   if (!user) return apiError('Unauthorized', 401);
 
-  const stats = await computeUserStats(user.id);
+  const [stats, settings] = await Promise.all([
+    computeUserStats(user.id),
+    prisma.userSettings.findUnique({ where: { userId: user.id }, select: { profileVisibility: true } }),
+  ]);
   const level = levelForXp(user.xp);
 
   return NextResponse.json({
@@ -32,6 +35,7 @@ export const GET = withErrorHandling('me', async () => {
     nextLevelXp: nextLevelXp(user.xp),
     streakDays: user.streakDays,
     createdAt: user.createdAt,
+    profileVisibility: settings?.profileVisibility ?? 'public',
     stats: {
       lessonsCompleted: stats.lessonsCompleted,
       alphabetCompleted: stats.alphabetCompleted,

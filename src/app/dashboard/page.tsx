@@ -21,7 +21,7 @@ import {
 } from "@/components/app/primitives";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Overview · Sanjog" };
+export const metadata = { title: "Overview" };
 
 const DAY = 86_400_000;
 const DAILY_GOAL = 15;

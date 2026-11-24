@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { UserButton } from "@clerk/nextjs";
+import { AppUserMenu } from "@/components/app/user-menu";
 import { MotionConfig } from "motion/react";
 import { useTheme } from "next-themes";
 import {
@@ -136,11 +136,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const me = useApi<Me>("/api/me");
   const prefs = useApi<Prefs>("/api/settings");
 
-  // Client pages can't export metadata; keep the tab title in sync here.
-  useEffect(() => {
-    document.title = `${active?.label ?? "Dashboard"} · Sanjog`;
-  }, [active?.label]);
-
   // Settings page broadcasts saves so preferences apply without a reload.
   const reloadPrefs = prefs.reload;
   useEffect(() => {
@@ -190,7 +185,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="flex items-center gap-1">
               <ThemeToggle />
               <div className="ml-1 flex items-center">
-                <UserButton appearance={{ elements: { avatarBox: "size-7" } }} />
+                <AppUserMenu />
               </div>
             </div>
           }

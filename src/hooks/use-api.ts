@@ -49,7 +49,7 @@ export function useApi<T>(url: string | null): ApiState<T> {
 }
 
 /** JSON mutation helper that throws the server's error message. */
-export async function sendJson<T>(url: string, method: "POST" | "PATCH", body: unknown): Promise<T> {
+export async function sendJson<T>(url: string, method: "POST" | "PATCH" | "PUT", body: unknown): Promise<T> {
   const res = await fetch(url, {
     method,
     headers: { "Content-Type": "application/json" },
