@@ -47,12 +47,6 @@ export default async function LandingPage() {
   return (
     <div data-surface="marketing" className="min-h-screen bg-canvas text-fg">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <a
-        href="#main-content"
-        className="sr-only fixed left-4 top-4 z-[60] rounded-lg bg-brand px-4 py-2 font-medium text-brand-fg focus:not-sr-only"
-      >
-        Skip to main content
-      </a>
       <Navbar />
       <main id="main-content" className="mk-frame border-b border-[var(--mk-rule)]">
         <HeroSection />

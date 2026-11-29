@@ -33,8 +33,7 @@ export default async function PublicProfilePage({ params }: Params) {
     <div data-surface="app" className="min-h-screen bg-canvas text-fg">
       <header className="mx-auto flex max-w-[960px] items-center justify-between px-4 py-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 rounded-lg" aria-label="Sanjog home">
-          <Image src="/S-logo.svg" alt="" width={20} height={20} />
-          <span className="text-[15px] font-medium">Sanjog</span>
+          <Image src="/brand/sanjog-logo-lightmode.svg" alt="" width={318} height={115} className="h-[24px] w-auto" />
         </Link>
         <Link href="/sign-up" className="sj-btn-gradient h-9 rounded-lg px-4 text-sm font-medium leading-9">
           Start practising free

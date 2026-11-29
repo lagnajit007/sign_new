@@ -143,15 +143,16 @@ function StreakObject() {
   const [ref, inView] = useInViewOnce<HTMLDivElement>();
   const reduce = useReducedMotion();
   return (
-    <div ref={ref} className="flex flex-col items-center gap-4" aria-hidden>
+    <div ref={ref} className="flex w-full flex-col items-center gap-4 px-5" aria-hidden>
       <Flame size={52} animated={false} />
-      <div className="flex gap-1.5">
+      {/* Seven equal columns: the dots shrink to fit a narrow tile and stop at 32px. */}
+      <div className="grid w-full max-w-[260px] grid-cols-7 gap-1 sm:gap-1.5">
         {WEEK.map((d, i) => {
           const done = i < 4;
           const today = i === 4;
           const lit = done || today;
           return (
-            <span key={i} className="relative grid size-8 place-items-center">
+            <span key={i} className="relative mx-auto grid aspect-square w-full max-w-8 place-items-center">
               <span className="absolute inset-0 rounded-full bg-white shadow-[inset_0_0_0_1px_var(--sj-line)]" />
               {lit && (
                 <motion.span
@@ -237,7 +238,7 @@ export default function Features({ leaders }: { leaders: LandingPreview["leaders
           </h2>
         </Reveal>
 
-        <div className="mt-12 grid gap-4 md:grid-cols-6">
+        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-6">
           <Tile
             className="md:col-span-4 md:row-span-2"
             pictureClassName="min-h-[340px] md:min-h-[440px]"

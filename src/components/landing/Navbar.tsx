@@ -7,10 +7,11 @@ import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#features", label: "Features" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#features", label: "Features" },
+  { href: "/#faq", label: "FAQ" },
   { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
 
 /** Signed-in visitors are redirected to /dashboard server-side, so this is the signed-out nav. */
@@ -32,10 +33,15 @@ export default function Navbar() {
         scrolled || open ? "border-line bg-canvas/85 backdrop-blur-md" : "border-transparent bg-transparent",
       )}
     >
+      <a
+        href="#main-content"
+        className="sr-only fixed left-4 top-4 z-[60] rounded-lg bg-brand px-4 py-2 font-medium text-brand-fg focus:not-sr-only"
+      >
+        Skip to main content
+      </a>
       <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between px-5 sm:px-10 lg:px-14">
         <Link href="/" className="flex items-center gap-2 rounded-lg" aria-label="Sanjog home">
-          <Image src="/S-logo.svg" alt="" width={22} height={22} className="dark:invert" />
-          <span className="text-[15px] font-semibold tracking-tight text-fg">Sanjog</span>
+          <Image src="/brand/sanjog-logo-lightmode.svg" alt="" width={318} height={115} priority className="h-[26px] w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">

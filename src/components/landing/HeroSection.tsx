@@ -37,7 +37,7 @@ export default function HeroSection() {
           className="relative h-[460px] animate-sj-enter overflow-hidden rounded-[var(--mk-r-5)] px-3 pt-8 [animation-delay:200ms] sm:h-[clamp(500px,52vw,640px)] sm:px-[7%] sm:pt-[5.5%]"
           style={{ background: "var(--mk-plate-mesh)" }}
         >
-          <StageWindow address="sanjog.app/practice" hero bodyClassName="h-[430px] sm:h-[clamp(480px,42vw,600px)]">
+          <StageWindow address="sanjog.vercel.app/practice" hero bodyClassName="h-[430px] sm:h-[clamp(480px,42vw,600px)]">
             <HeroStage />
           </StageWindow>
         </div>

@@ -8,10 +8,11 @@ import { useUrlState } from "@/hooks/use-url-state";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { ChipGroup } from "@/components/arc/chip-group/chip-group";
 import { SearchField } from "@/components/arc/search-field/search-field";
-import { SortableDataTable } from "@/components/arc/sortable-data-table/sortable-data-table";
 import { AvatarGroup } from "@/components/arc/avatar-group/avatar-group";
 import { AnimatedCounter } from "@/components/arc/animated-counter/animated-counter";
+import Link from "next/link";
 import { Avatar } from "@/components/app/avatar";
+import { LeaderboardTable, RankMedal, XpBar, learnerHref } from "@/components/app/leaderboard-table";
 import { ResponsiveFilters } from "@/components/app/responsive-filters";
 import { ViewToggle } from "@/components/app/view-toggle";
 import { Badge, EmptyState, ErrorState, PageBody, Panel, Skeleton } from "@/components/app/primitives";
@@ -62,6 +63,7 @@ function Leaderboard() {
     return true;
   });
   const ready = !!data && !(loading && !data);
+  const leader = Math.max(0, ...all.map((e) => e.points));
   const filtersActive = (query ? 1 : 0) + show.length;
 
   return (
@@ -69,18 +71,27 @@ function Leaderboard() {
       <Panel>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            {ready && all.length > 0 && (
-              <AvatarGroup label="Learners on the board" size="sm" max={5} members={all.slice(0, 8).map((e) => ({ name: e.name }))} />
-            )}
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(160deg,#ffe48a,#f2b81d)] text-[#5c3d00] shadow-[inset_0_0_0_1px_rgb(180_120_0/0.3)]">
+              <Trophy className="size-5" aria-hidden />
+            </span>
             <div>
               <p className="text-[13px] font-medium text-fg">
-                {ready ? `${all.length} learner${all.length === 1 ? "" : "s"} on the board` : "Loading the board"}
+                {ready ? (
+                  <>
+                    <span className="sj-inline-counter"><AnimatedCounter value={all.length} /></span> learner{all.length === 1 ? "" : "s"} on the board
+                  </>
+                ) : (
+                  "Loading the board"
+                )}
               </p>
               <p className="text-xs text-fg-subtle">
                 {scope === "weekly" ? "XP from correct signs in the last 7 days (10 XP each)." : "Lifetime XP, including mastery and achievement bonuses."}
               </p>
             </div>
           </div>
+          {ready && all.length > 0 && (
+            <AvatarGroup label="Learners on the board" size="sm" max={5} members={all.slice(0, 8).map((e) => ({ name: e.name }))} />
+          )}
           {me && (
             <div className="text-right">
               <p className="text-xs text-fg-subtle">Your rank</p>
@@ -141,88 +152,63 @@ function Leaderboard() {
           <EmptyState icon={<SearchX />} title="No learners match" description="Try another name, or show everyone." />
         </Panel>
       ) : view === "table" ? (
-        <Panel bodyClassName="p-0">
-          <div className="overflow-x-auto">
-            <SortableDataTable
-              caption={scope === "weekly" ? "Leaderboard this week" : "All-time leaderboard"}
-              rowKey="id"
-              rows={rows}
-              itemName={{ one: "learner", other: "learners" }}
-              defaultSort={{ key: "rank", direction: "asc" }}
-              columns={[
-                { key: "rank", label: "#", numeric: true, sortable: true, width: 56 },
-                {
-                  key: "name",
-                  label: "Learner",
-                  render: (_v, row) => {
-                    const e = row as Entry;
-                    return (
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <Avatar name={e.name} avatarId={e.avatarId} size={26} />
-                        <span className="min-w-0">
-                          <span className="block truncate text-fg">{e.name}</span>
-                          {e.username && <span className="block truncate text-xs text-fg-subtle">@{e.username}</span>}
-                        </span>
-                        {e.isCurrentUser && <Badge tone="brand">You</Badge>}
-                      </span>
-                    );
-                  },
-                },
-                { key: "level", label: "Level", numeric: true, sortable: true },
-                {
-                  key: "streakDays",
-                  label: "Streak",
-                  numeric: true,
-                  sortable: true,
-                  render: (v) => (
-                    <span className="inline-flex items-center gap-1">
-                      {Number(v) > 0 && <Flame size={10} animated={false} />}
-                      {String(v)}d
-                    </span>
-                  ),
-                },
-                { key: "points", label: scope === "weekly" ? "XP this week" : "XP", numeric: true, sortable: true, render: (v) => Number(v).toLocaleString() },
-              ]}
-            />
-          </div>
+        <Panel bodyClassName="p-0 pt-1">
+          <LeaderboardTable
+            key={`${scope}-${mode ?? "all"}-${query}`}
+            rows={rows}
+            caption={scope === "weekly" ? "Leaderboard this week" : "All-time leaderboard"}
+            xpLabel={scope === "weekly" ? "XP this week" : "XP"}
+          />
         </Panel>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {rows.map((e) => (
-            <li key={e.id} className={cn("flex flex-col gap-3 rounded-xl border bg-panel p-4", e.isCurrentUser ? "border-brand/40" : "border-line")}>
-              <div className="flex items-center gap-3">
-                <span className="w-7 text-sm tabular-nums text-fg-subtle">#{e.rank}</span>
-                <Avatar name={e.name} avatarId={e.avatarId} size={36} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-fg">{e.name}</p>
-                  <p className="truncate text-xs text-fg-subtle">{e.username ? `@${e.username}` : `Level ${e.level}`}</p>
+          {rows.map((e) => {
+            const href = learnerHref(e);
+            return (
+              <li
+                key={e.id}
+                className={cn(
+                  "flex flex-col gap-3 rounded-xl border bg-panel p-4 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-14px_rgb(20_20_40/0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+                  e.isCurrentUser ? "border-brand/40 bg-brand/[0.04]" : "border-line",
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <RankMedal rank={e.rank} />
+                  <Avatar name={e.name} avatarId={e.avatarId} size={36} />
+                  <div className="min-w-0 flex-1">
+                    {href ? (
+                      <Link href={href} className="block truncate rounded text-sm font-medium text-fg underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                        {e.name}
+                      </Link>
+                    ) : (
+                      <p className="truncate text-sm font-medium text-fg">{e.name}</p>
+                    )}
+                    <p className="truncate text-xs text-fg-subtle">{e.username ? `@${e.username}` : `Level ${e.level}`}</p>
+                  </div>
+                  {e.isCurrentUser ? <Badge tone="brand">You</Badge> : null}
                 </div>
-                {e.isCurrentUser ? <Badge tone="brand">You</Badge> : null}
-              </div>
-              <div className="grid grid-cols-3 gap-2 border-t border-line pt-3 text-center">
-                <div>
-                  <p className="text-sm font-medium tabular-nums text-fg">
-                    <AnimatedCounter value={e.points} />
-                  </p>
-                  <p className="text-[11px] text-fg-subtle">{scope === "weekly" ? "XP this week" : "XP"}</p>
+                <div className="space-y-1.5">
+                  <div className="flex items-baseline justify-between text-xs">
+                    <span className="text-fg-subtle">{scope === "weekly" ? "XP this week" : "XP"}</span>
+                    <span className="sj-inline-counter text-sm font-medium tabular-nums text-fg">
+                      <AnimatedCounter value={e.points} />
+                    </span>
+                  </div>
+                  <XpBar value={e.points} max={leader} />
                 </div>
-                <div>
-                  <p className="text-sm font-medium tabular-nums text-fg">{e.level}</p>
-                  <p className="text-[11px] text-fg-subtle">Level</p>
+                <div className="flex items-center justify-between border-t border-line pt-3 text-xs text-fg-muted">
+                  <Badge>Lv {e.level}</Badge>
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <Flame size={12} animated={false} dim={e.streakDays === 0} />
+                    {e.streakDays} day{e.streakDays === 1 ? "" : "s"}
+                  </span>
                 </div>
-                <div>
-                  <p className="text-sm font-medium tabular-nums text-fg">{e.streakDays}d</p>
-                  <p className="text-[11px] text-fg-subtle">Streak</p>
-                </div>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
-      <p className="text-xs text-fg-subtle">
-        Learners marked <span className="font-medium text-fg-muted">Demo</span> are sample accounts that show how the board works until more people join. You can hide yourself from
-        the leaderboard in Settings.
-      </p>
+      <p className="text-xs text-fg-subtle">You can hide yourself from the leaderboard in Settings.</p>
     </PageBody>
   );
 }

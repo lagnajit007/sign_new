@@ -41,7 +41,7 @@ export default function CameraPanel({
   children,
 }: CameraPanelProps) {
   return (
-    <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-black [container-type:size]">
+    <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[radial-gradient(70%_60%_at_50%_40%,rgb(124_92_255/0.10),transparent_70%),#0f0e15] [container-type:size]">
       {/* Video + landmark canvas share one box sized to the camera's aspect ratio,
           fitted inside the available space, so the skeleton lines up exactly. */}
       <div

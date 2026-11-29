@@ -144,7 +144,7 @@ export default function InteractiveLessonPage() {
               aria-label="Camera practice"
               className={cn(
                 // Light focus ring on the dark panel (the brand violet is too dark here).
-                "min-h-0 flex-col gap-3 overflow-hidden rounded-xl bg-zinc-950 p-3 [&_*:focus-visible]:outline-violet-300",
+                "min-h-0 flex-col gap-3 overflow-hidden rounded-xl bg-[linear-gradient(180deg,#17151f_0%,#0f0e15_100%)] p-3 [&_*:focus-visible]:outline-violet-300",
                 mobileTab === "camera" ? "flex" : "hidden lg:flex",
               )}
             >

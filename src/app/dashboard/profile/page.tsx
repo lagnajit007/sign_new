@@ -94,14 +94,14 @@ export default function ProfilePage() {
         <div className="flex flex-wrap items-center gap-5">
           <Avatar name={me.name || me.username || me.email} avatarId={me.avatarId} size={72} />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-xl font-medium tracking-[-0.01em] text-fg">{me.name || "Unnamed learner"}</h1>
+            <h2 className="truncate text-xl font-medium tracking-[-0.01em] text-fg">{me.name || "Unnamed learner"}</h2>
             <p className="mt-0.5 truncate text-[13px] text-fg-subtle">
               {me.username ? `@${me.username} · ` : ""}Level {me.level} · joined {monthYear(me.createdAt)}
             </p>
             {me.bio ? (
               <p className="mt-2 line-clamp-2 max-w-[60ch] text-sm text-fg-muted">{me.bio}</p>
             ) : (
-              <button type="button" onClick={() => setEditing(true)} className="mt-2 rounded text-sm text-fg-subtle underline-offset-2 hover:text-fg hover:underline">
+              <button type="button" onClick={() => setEditing(true)} className="relative mt-2 rounded text-sm after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] text-fg-subtle underline-offset-2 hover:text-fg hover:underline">
                 Add a short bio
               </button>
             )}

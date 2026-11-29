@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
   path: "/privacy",
 });
 
-const UPDATED = "29 November 2026";
+const UPDATED = "30 November 2026";
 const ISSUES_URL = "https://github.com/lagnajit007/sign_new/issues";
 
 const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
@@ -27,6 +27,10 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           (including the ones you pin to your profile), your challenge progress, your XP, level and streak.
         </p>
         <p>We also store your settings, such as theme, text size, reduced motion and the privacy choices described below.</p>
+        <p>
+          If you use the contact form, we receive your name, email address and message by email so we can reply. They are not stored in
+          Sanjog&apos;s database.
+        </p>
       </>
     ),
   },
@@ -85,6 +89,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <li><span className="text-fg">Clerk</span> handles sign-in and holds your account details.</li>
         <li><span className="text-fg">Supabase</span> hosts our Postgres database, where your progress and settings live.</li>
         <li><span className="text-fg">Vercel</span> hosts the website and its server code.</li>
+        <li><span className="text-fg">Resend</span> delivers contact form messages to our inbox.</li>
         <li><span className="text-fg">Google</span> or <span className="text-fg">LinkedIn</span>, if you choose to sign in with one of them.</li>
         <li>
           <span className="text-fg">jsDelivr</span> and <span className="text-fg">Google</span> serve the hand-tracking runtime and model to
@@ -98,7 +103,14 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     title: "Cookies and local storage",
     body: (
       <>
-        <p>Clerk sets cookies to keep you signed in. Sanjog uses your browser&apos;s local storage only for interface preferences, such as the width of the sidebar and the view you last picked.</p>
+        <p>
+          Clerk sets cookies to keep you signed in. Sanjog uses your browser&apos;s local storage only for interface preferences, such as the
+          width of the sidebar and the view you last picked. Our{" "}
+          <Link href="/cookies" className="mk-link !text-fg underline underline-offset-2">
+            cookie policy
+          </Link>{" "}
+          lists each one.
+        </p>
         <p>There are no analytics or advertising cookies.</p>
       </>
     ),
@@ -132,13 +144,16 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <p>
-          Questions or requests go to our{" "}
+          Questions or requests about your data go through our{" "}
+          <Link href="/contact" className="mk-link !text-fg underline underline-offset-2">
+            contact page
+          </Link>
+          . Please don&apos;t post personal details in our public{" "}
           <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className="mk-link !text-fg underline underline-offset-2">
             GitHub issues
           </a>
           .
         </p>
-        <p>Issues there are public, so please don&apos;t post your email address or other personal details in them.</p>
       </>
     ),
   },
@@ -148,7 +163,7 @@ export default function PrivacyPage() {
   return (
     <div data-surface="marketing" className="min-h-screen bg-canvas text-fg">
       <Navbar />
-      <main className="mk-frame border-b border-[var(--mk-rule)]">
+      <main id="main-content" className="mk-frame border-b border-[var(--mk-rule)]">
         <section className="border-b border-[var(--mk-rule)]" aria-labelledby="privacy-heading">
           <div className="mx-auto max-w-3xl px-5 pb-14 pt-16 text-center sm:pb-16 sm:pt-24">
             <p className="text-[15px] font-medium text-fg-subtle">Privacy</p>

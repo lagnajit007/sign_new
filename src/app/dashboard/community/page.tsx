@@ -94,7 +94,7 @@ function Community() {
         <Panel bodyClassName="p-0">
           <ul>
             {feed.map((a) => (
-              <li key={a.id} className={cn("flex items-center gap-3 border-b border-line px-4 py-2.5 text-[13px] last:border-0", a.isMe && "bg-brand-tint")}>
+              <li key={a.id} className={cn("flex items-center gap-3 border-b border-line px-4 py-2.5 text-[13px] last:border-0", a.isMe && "bg-brand/[0.06]")}>
                 <Avatar name={a.user.name} avatarId={a.user.avatarId} size={28} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-fg-muted">

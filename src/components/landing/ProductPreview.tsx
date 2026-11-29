@@ -18,7 +18,7 @@ export default function ProductPreview({ data }: { data: LandingPreview }) {
           className="relative h-[560px] overflow-hidden rounded-[var(--mk-r-5)] px-3 pt-8 sm:h-[520px] sm:px-[6%] sm:pt-[4.5%]"
           style={{ background: "var(--mk-plate-mist)" }}
         >
-          <StageWindow address="sanjog.app/dashboard">
+          <StageWindow address="sanjog.vercel.app/dashboard">
             <PreviewBody data={data} />
           </StageWindow>
         </div>

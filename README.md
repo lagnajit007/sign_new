@@ -87,7 +87,7 @@ The seed only creates the achievement and challenge catalogs; no user accounts a
 │   │   ├── api/              # Route handlers (see API Overview)
 │   │   ├── dashboard/        # Signed-in app: overview, lessons, practice, progress, etc.
 │   │   ├── u/[username]/     # Public profiles
-│   │   ├── about/, privacy/, terms/
+│   │   ├── about/, contact/, privacy/, terms/, cookies/
 │   │   ├── sign-in/, sign-up/, sso-callback/
 │   │   ├── robots.ts, sitemap.ts, icon.svg, apple-icon.tsx
 │   │   └── layout.tsx, page.tsx
@@ -121,6 +121,9 @@ Copy `.env.example` to `.env.local` and fill in the values.
 | `DATABASE_URL` | Yes | Pooled Postgres connection used by the app (Supabase transaction pooler, port 6543) |
 | `DIRECT_URL` | Yes | Direct or session connection used by migrations (port 5432) |
 | `SANJOG_SCORING_ENABLED` | No | Set to `false` to pause XP, streaks, achievements and challenges while still saving practice. Defaults to on |
+| `RESEND_API_KEY` | No | Sends contact form messages through [Resend](https://resend.com). Without it the form shows the email address instead |
+| `CONTACT_TO_EMAIL` | No | Inbox for contact messages. Defaults to the address in `src/lib/contact.ts` |
+| `CONTACT_FROM_EMAIL` | No | Sender once a domain is verified in Resend. Defaults to `onboarding@resend.dev`, which only delivers to the Resend account's own address |
 | `NEXT_PUBLIC_SITE_URL` | No | Canonical site URL for metadata, Open Graph and the sitemap. Defaults to the Vercel production URL, then `https://sanjog.vercel.app` |
 
 ## API Overview
@@ -141,6 +144,7 @@ All routes return JSON. Routes marked *Session* require a signed-in Clerk sessio
 | `GET /api/leaderboard?scope=global\|weekly` | Session | Top learners by lifetime XP or XP earned in the last 7 days |
 | `GET /api/community/feed` | Session | Recent correct signs from learners who share activity |
 | `GET` / `PATCH /api/settings` | Session | Display and privacy preferences |
+| `POST /api/contact` | Public | Contact form; emails the message through Resend (rate-limited, same-origin only) |
 | `POST /api/webhooks/clerk` | Svix signature | Syncs Clerk users to the database |
 | `GET /api/health` | Public | Liveness check (does not touch the database) |
 

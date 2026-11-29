@@ -1,31 +1,12 @@
 "use client";
 
-import { CatalogIcon } from "@/components/app/catalog-icon";
 import { Suspense } from "react";
-import { Check, Clock, Target } from "lucide-react";
+import { Target } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
 import { useUrlState } from "@/hooks/use-url-state";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
-import { Progress as ProgressMeter } from "@/components/arc/progress/progress";
-import { Badge, EmptyState, ErrorState, PageBody, Panel, Skeleton } from "@/components/app/primitives";
-
-interface Challenge {
-  id: string;
-  key: string;
-  name: string;
-  description: string;
-  difficulty: string;
-  icon: string;
-  color: string;
-  rewardXp: number;
-  goal: number;
-  current: number;
-  period: "daily" | "weekly" | "monthly" | "none";
-  completed: boolean;
-  progress: number;
-  completedAt: string | null;
-  timeLeftMs: number | null;
-}
+import { ChallengeGroup, type Challenge } from "@/components/app/challenge-list";
+import { EmptyState, ErrorState, PageBody, Panel, Skeleton } from "@/components/app/primitives";
 
 const PERIOD_TITLES: Record<Challenge["period"], string> = {
   daily: "Daily",
@@ -33,47 +14,6 @@ const PERIOD_TITLES: Record<Challenge["period"], string> = {
   monthly: "Monthly",
   none: "Milestones",
 };
-
-function formatTimeLeft(ms: number): string {
-  const h = Math.floor(ms / 3_600_000);
-  if (h >= 48) return `${Math.floor(h / 24)} days left`;
-  if (h >= 1) return `${h}h left`;
-  return `${Math.max(1, Math.floor(ms / 60_000))}m left`;
-}
-
-function ChallengeRow({ c }: { c: Challenge }) {
-  return (
-    <li className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0">
-      <CatalogIcon catalogKey={c.key} className="size-9" />
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-[13px] font-medium text-fg">{c.name}</p>
-          {c.completed && (
-            <Badge tone="positive">
-              <Check className="size-3" aria-hidden /> Done
-            </Badge>
-          )}
-        </div>
-        <p className="truncate text-xs text-fg-subtle">{c.description}</p>
-        <div className="mt-2 flex items-center gap-2 sm:max-w-sm">
-          <ProgressMeter value={c.progress} aria-label={`${c.name}: ${c.current} of ${c.goal}`} className="flex-1" />
-          <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
-            {c.current}/{c.goal}
-          </span>
-        </div>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-1.5">
-        <Badge tone="brand">+{c.rewardXp} XP</Badge>
-        {c.timeLeftMs !== null && !c.completed && (
-          <span className="flex items-center gap-1 text-[11px] text-fg-subtle">
-            <Clock className="size-3" aria-hidden />
-            {formatTimeLeft(c.timeLeftMs)}
-          </span>
-        )}
-      </div>
-    </li>
-  );
-}
 
 export default function ChallengesPage() {
   return (
@@ -131,24 +71,7 @@ function Challenges() {
           />
         </Panel>
       ) : (
-        shown.map((g) => (
-            <Panel
-              key={g.period}
-              title={PERIOD_TITLES[g.period]}
-              action={
-                <span className="text-xs text-fg-subtle">
-                  {g.items.filter((c) => c.completed).length}/{g.items.length} done
-                </span>
-              }
-              bodyClassName="p-0"
-            >
-              <ul>
-                {g.items.map((c) => (
-                  <ChallengeRow key={c.id} c={c} />
-                ))}
-              </ul>
-            </Panel>
-        ))
+        shown.map((g) => <ChallengeGroup key={g.period} period={g.period} title={PERIOD_TITLES[g.period]} items={g.items} />)
       )}
     </PageBody>
   );

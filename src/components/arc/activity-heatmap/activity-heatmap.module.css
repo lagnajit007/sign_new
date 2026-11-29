@@ -55,7 +55,7 @@
 .legendText { line-height: 1; }
 .swatches { display: flex; }
 /* The visible square stays the size of a day while the button keeps a comfortable target around it. */
-.swatch { position: relative; display: grid; width: 15px; height: 20px; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.swatch { position: relative; display: grid; width: 24px; height: 24px; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .swatch::before { content: ""; width: 11px; height: 11px; border-radius: 3px; background: var(--level-0); }
 .swatch[data-level="1"]::before { background: var(--level-1); }
 .swatch[data-level="2"]::before { background: var(--level-2); }

@@ -12,7 +12,12 @@ const isPublicApi = createRouteMatcher([
   '/api/health',
   // Clerk webhooks are verified with a svix signature inside the handler.
   '/api/webhooks/clerk',
+  // The contact form: anyone can write, but only from our own pages (cross-site check below).
+  '/api/contact',
 ]);
+
+// Server-to-server callers that send another Origin (or none) by design.
+const isCrossSiteExempt = createRouteMatcher(['/api/webhooks/clerk']);
 
 const isClerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -31,7 +36,7 @@ function isCrossSiteWrite(req: NextRequest): boolean {
 }
 
 export default clerkMiddleware(async (auth, req: NextRequest) => {
-  if (isCrossSiteWrite(req) && !isPublicApi(req)) {
+  if (isCrossSiteWrite(req) && !isCrossSiteExempt(req)) {
     return NextResponse.json({ error: 'Cross-site request refused' }, { status: 403 });
   }
   if (!isProtected(req) || isPublicApi(req)) return NextResponse.next();

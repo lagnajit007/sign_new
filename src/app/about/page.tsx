@@ -86,7 +86,7 @@ export default function AboutPage() {
   return (
     <div data-surface="marketing" className="min-h-screen bg-canvas text-fg">
       <Navbar />
-      <main className="mk-frame border-b border-[var(--mk-rule)]">
+      <main id="main-content" className="mk-frame border-b border-[var(--mk-rule)]">
         {/* Hero, as on the home page: centred copy, then one visual on a soft plate. */}
         <section className="border-b border-[var(--mk-rule)]" aria-labelledby="about-heading">
           <div className="mx-auto max-w-3xl px-5 pb-14 pt-16 text-center sm:pb-16 sm:pt-24 md:pt-28">

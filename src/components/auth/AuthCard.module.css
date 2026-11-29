@@ -50,14 +50,14 @@
 .block input:focus { box-shadow: none; outline: none; }
 
 /* Brand pass: the site's buttons and fields, not Arc's neutral defaults. */
-.block .cta { border-color: var(--sj-brand); background: var(--sj-brand); color: var(--sj-brand-fg); font-size: 15px; box-shadow: 0 1px 2px rgb(24 24 27 / .12); }
+.block .cta { border-color: transparent; background: linear-gradient(180deg, #7650ff 0%, #5b35f0 100%); color: #fff; font-size: 15px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 0 0 1px rgb(75 40 220 / .6), 0 6px 16px -8px rgb(91 53 240 / .45); }
 .block .ssoButton { font-size: 15px; border-color: var(--sj-line-strong); }
 .block input:is([name="name"], [name="email"]):not([aria-invalid="true"]):focus-visible,
 .block .passwordGroup :has(> input[name="password"]:focus-visible) { border-color: var(--sj-brand); box-shadow: 0 0 0 4px var(--sj-brand-tint); }
 .block input:is([name="name"], [name="email"]),
 .block .passwordGroup :has(> input[name="password"]) { transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
 @media (hover: hover) and (pointer: fine) {
-  .block .cta:hover:not(:disabled) { opacity: 1; border-color: var(--sj-brand-hover); background: var(--sj-brand-hover); }
+  .block .cta:hover:not(:disabled) { opacity: 1; filter: brightness(1.06); }
   .block input:is([name="name"], [name="email"]):hover:not(:focus-visible, [aria-invalid="true"]),
   .block .passwordGroup :has(> input[name="password"]):hover:not(:focus-within) { border-color: #a1a1aa; }
 }
@@ -74,3 +74,6 @@
 }
 @media (max-width: 480px) { .block { border-radius: var(--radius-panel); } }
 @media (prefers-reduced-motion: reduce) { .meter span, .textLink, .textButton { transition: none; } }
+/* A 24px-tall hit area around the small text links and buttons, without moving the layout (WCAG 2.5.8). */
+.textLink, .textButton { position: relative; }
+.textLink::after, .textButton::after { content: ""; position: absolute; inset: -5px -4px; }

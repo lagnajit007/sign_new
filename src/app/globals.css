@@ -561,3 +561,64 @@ html {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+
+/* Arc's light muted text (59% lightness) measures 4.1:1 on white and 3.9:1 on muted surfaces at 13px.
+   53% clears AA on every light surface (5.3:1 on white, 4.7:1 on --neutral-3) and matches --sj-fg-subtle. */
+:root:not([data-theme="dark"]) { --text-muted: oklch(53% 0 0); }
+/* Standalone marketing text links get a 24px+ hit area without shifting the layout (WCAG 2.5.8). */
+[data-surface="marketing"] .mk-link { position: relative; }
+[data-surface="marketing"] .mk-link::after { content: ""; position: absolute; inset: -5px -3px; }
+
+/* Sidebar streak card (src/app/dashboard/layout.tsx): warm yellow with glossy stripes at rest, and a light
+   band that sweeps across once on hover or focus. Transform and opacity only. */
+.sj-streak-card {
+  isolation: isolate;
+  background: linear-gradient(160deg, #ffe869 0%, #ffd43b 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 0 0 1px rgb(214 168 0 / 0.35), 0 6px 16px -10px rgb(180 120 0 / 0.5);
+  transition: transform 300ms cubic-bezier(.22, 1, .36, 1), box-shadow 300ms cubic-bezier(.22, 1, .36, 1);
+}
+.sj-streak-card--cold { background: linear-gradient(160deg, #fff7d1 0%, #fff0b0 100%); }
+.sj-streak-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 56%, rgb(255 255 255 / 0.3) 56% 64%, transparent 64% 68%, rgb(255 255 255 / 0.2) 68% 71%, transparent 71%);
+}
+.sj-streak-card::after {
+  content: ""; position: absolute; top: -25%; bottom: -25%; left: 0; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgb(255 255 255 / 0.7) 50%, transparent 100%);
+  transform: translateX(-170%) skewX(-18deg);
+}
+.sj-streak-card:hover, .sj-streak-card:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 0 1px rgb(214 150 0 / 0.45), 0 12px 24px -12px rgb(230 110 0 / 0.6);
+}
+.sj-streak-card:focus-visible { outline: 2px solid var(--sj-brand); outline-offset: 2px; }
+.sj-streak-card:hover::after, .sj-streak-card:focus-visible::after { animation: sj-shine 750ms cubic-bezier(.22, 1, .36, 1); }
+@keyframes sj-shine {
+  from { transform: translateX(-170%) skewX(-18deg); }
+  to { transform: translateX(340%) skewX(-18deg); }
+}
+.sj-streak-flame { display: inline-flex; transform-origin: 50% 100%; transition: transform 320ms cubic-bezier(.34, 1.56, .64, 1); }
+.sj-streak-card:hover .sj-streak-flame, .sj-streak-card:focus-visible .sj-streak-flame { transform: scale(1.15); }
+.sj-streak-card:hover .sj-flame-outer { animation-duration: 0.9s; }
+.sj-streak-card:hover .sj-flame-mid { animation-duration: 0.7s; }
+.sj-streak-card:hover .sj-flame-core { animation-duration: 0.5s; }
+.sj-streak-fill {
+  background: linear-gradient(90deg, #e5341c 0%, #fb923c 50%, #ffb347 100%);
+  background-size: 200% 100%;
+  transition: background-position 600ms cubic-bezier(.22, 1, .36, 1);
+}
+.sj-streak-card:hover .sj-streak-fill { background-position: 100% 0; }
+/* The OS setting or Sanjog's own Reduce motion setting: no sweep, lift or flicker; a gentle brightening instead. */
+@media (prefers-reduced-motion: reduce) {
+  .sj-streak-card:hover, .sj-streak-card:focus-visible { transform: none; filter: brightness(1.03); }
+  .sj-streak-card::after { display: none; }
+  .sj-streak-flame { transition: none; }
+  .sj-streak-card:hover .sj-streak-flame { transform: none; }
+}
+[data-reduced-motion] .sj-streak-card:hover, [data-reduced-motion] .sj-streak-card:focus-visible { transform: none; filter: brightness(1.03); }
+[data-reduced-motion] .sj-streak-card::after { display: none; }
+[data-reduced-motion] .sj-streak-card:hover .sj-streak-flame { transform: none; }
+[data-reduced-motion] .sj-flame-outer, [data-reduced-motion] .sj-flame-mid, [data-reduced-motion] .sj-flame-core { animation: none; }
+
+/* Arc's AnimatedCounter is sized for hero numbers (3xl). Inside a sentence or a table cell, take the text around it. */
+.sj-inline-counter > span { font-size: inherit; font-family: inherit; font-weight: inherit; letter-spacing: inherit; line-height: inherit; color: inherit; }

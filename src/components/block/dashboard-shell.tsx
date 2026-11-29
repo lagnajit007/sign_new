@@ -396,7 +396,8 @@ export type DashboardShellTab = { value: string; label: string };
 export type DashboardShellStatusTone = "success" | "warning" | "neutral";
 
 export type DashboardShellProps = Omit<ComponentProps<"div">, "title" | "children" | "ref"> & {
-  brand: { name: string; description?: string; logo?: ReactNode };
+  /** `wordmark`, when set, replaces the logo and name pair (the name stays as its accessible label). */
+  brand: { name: string; description?: string; logo?: ReactNode; wordmark?: ReactNode };
   navigation: DashboardShellNavSection[];
   /** Low-emphasis items pinned under the navigation, such as Invite or Help. */
   secondaryNavigation?: DashboardShellNavItem[];
@@ -887,13 +888,21 @@ const SidebarContent = memo(function SidebarContent({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 items-center gap-2 border-b border-(--obsidian-dashboard-shell-border) bg-(--obsidian-dashboard-shell-panel) p-3">
-        {brand.logo && <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden">{brand.logo}</span>}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="block truncate text-sm font-medium leading-none tracking-[-0.01em]">{brand.name}</span>
-          {brand.description && (
-            <span className="block truncate text-xs leading-none text-(--obsidian-dashboard-shell-text-subtle)">{brand.description}</span>
-          )}
-        </div>
+        {brand.wordmark ? (
+          <div className="flex h-8 min-w-0 flex-1 items-center pl-1" role="img" aria-label={brand.name}>
+            {brand.wordmark}
+          </div>
+        ) : (
+          <>
+            {brand.logo && <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden">{brand.logo}</span>}
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="block truncate text-sm font-medium leading-none tracking-[-0.01em]">{brand.name}</span>
+              {brand.description && (
+                <span className="block truncate text-xs leading-none text-(--obsidian-dashboard-shell-text-subtle)">{brand.description}</span>
+              )}
+            </div>
+          </>
+        )}
         {onClose && (
           <DashboardButton ref={closeButtonRef} variant="ghost" size="icon" aria-label="Close navigation" onClick={onClose}>
             <X aria-hidden />

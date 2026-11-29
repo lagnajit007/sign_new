@@ -10,6 +10,9 @@ import { levelForXp, nextLevelXp, totalXpForLevel } from "@/lib/gamification";
 import { activityUserWhere, displayName, leaderboardUserWhere, publicUserSelect } from "@/lib/community";
 import { challengeCount, completedThisPeriod } from "@/lib/challenges";
 import { Avatar } from "@/components/app/avatar";
+import { RankMedal } from "@/components/app/leaderboard-table";
+import { StatusRing } from "@/components/app/challenge-list";
+import { Flame } from "@/components/art/flame";
 import {
   Badge,
   ButtonLink,
@@ -144,10 +147,10 @@ export default async function OverviewPage() {
           context={`${stats.alphabetCompleted} letters · ${stats.numberCompleted} numbers`}
         />
         <MetricCard
-          label="Accuracy this week"
+          label="Accuracy"
           value={weekAcc ?? 0}
           suffix="%"
-          context={weekTotal ? `${weekCorrect} of ${weekTotal} attempts` : "No attempts this week"}
+          context={weekTotal ? `${weekCorrect} of ${weekTotal} attempts this week` : "No attempts this week"}
           change={accDelta === null ? undefined : `${accDelta >= 0 ? "+" : "−"}${Math.abs(accDelta)} pts`}
         />
       </section>
@@ -237,8 +240,10 @@ export default async function OverviewPage() {
               </thead>
               <tbody>
                 {leaders.map((u, i) => (
-                  <tr key={u.id} className={u.id === user.id ? "bg-brand-tint" : "border-b border-line last:border-0"}>
-                    <td className="px-4 py-2.5 tabular-nums text-fg-subtle">{i + 1}</td>
+                  <tr key={u.id} className={u.id === user.id ? "border-b border-line bg-brand/[0.06] last:border-0" : "border-b border-line last:border-0"}>
+                    <td className="px-4 py-2">
+                      <RankMedal rank={i + 1} className="size-6 text-[11px]" />
+                    </td>
                     <td className="px-2 py-2.5">
                       <span className="flex min-w-0 items-center gap-2">
                         <Avatar name={displayName(u)} avatarId={u.avatarId} />
@@ -247,7 +252,12 @@ export default async function OverviewPage() {
                       </span>
                     </td>
                     <td className="hidden px-2 py-2.5 tabular-nums text-fg-muted sm:table-cell">{levelForXp(u.xp)}</td>
-                    <td className="hidden px-2 py-2.5 tabular-nums text-fg-muted sm:table-cell">{u.streakDays}d</td>
+                    <td className="hidden px-2 py-2.5 tabular-nums text-fg-muted sm:table-cell">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Flame size={11} animated={false} dim={u.streakDays === 0} />
+                        {u.streakDays}d
+                      </span>
+                    </td>
                     <td className="px-4 py-2.5 text-right tabular-nums text-fg">{u.xp.toLocaleString()}</td>
                   </tr>
                 ))}
@@ -267,19 +277,19 @@ export default async function OverviewPage() {
               description="New daily challenges start at midnight UTC."
             />
           ) : (
-            <ul className="space-y-4">
+            <ul className="-my-1 divide-y divide-line">
               {openChallenges.map((c) => (
-                <li key={c.id}>
-                  <div className="mb-1.5 flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-fg">{c.name}</p>
-                      <p className="truncate text-xs text-fg-subtle">{c.description}</p>
-                    </div>
-                    <Badge tone="brand">+{c.rewardXp} XP</Badge>
+                <li key={c.id} className="flex items-center gap-3 py-2.5">
+                  <StatusRing
+                    c={{ name: c.name, current: c.current, goal: c.goal, completed: false, progress: Math.min(100, Math.round((c.current / c.goal) * 100)) }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-medium text-fg">{c.name}</p>
+                    <p className="truncate text-xs text-fg-subtle">{c.description}</p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <ProgressBar value={(c.current / c.goal) * 100} label={c.name} />
-                    <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <Badge tone="brand">+{c.rewardXp} XP</Badge>
+                    <span className="text-[11px] tabular-nums text-fg-subtle">
                       {c.current}/{c.goal}
                     </span>
                   </div>

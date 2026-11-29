@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
   path: "/terms",
 });
 
-const UPDATED = "29 November 2026";
+const UPDATED = "30 November 2026";
 const ISSUES_URL = "https://github.com/lagnajit007/sign_new/issues";
 
 const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
@@ -84,13 +84,16 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <p>
-          Questions go to our{" "}
+          Questions go through our{" "}
+          <Link href="/contact" className="mk-link !text-fg underline underline-offset-2">
+            contact page
+          </Link>
+          . Bug reports are also welcome on{" "}
           <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className="mk-link !text-fg underline underline-offset-2">
             GitHub issues
           </a>
-          .
+          , which are public, so please don&apos;t post personal details there.
         </p>
-        <p>Issues there are public, so please don&apos;t post your email address or other personal details in them.</p>
       </>
     ),
   },
@@ -100,7 +103,7 @@ export default function TermsPage() {
   return (
     <div data-surface="marketing" className="min-h-screen bg-canvas text-fg">
       <Navbar />
-      <main className="mk-frame border-b border-[var(--mk-rule)]">
+      <main id="main-content" className="mk-frame border-b border-[var(--mk-rule)]">
         <section className="border-b border-[var(--mk-rule)]" aria-labelledby="terms-heading">
           <div className="mx-auto max-w-3xl px-5 pb-14 pt-16 text-center sm:pb-16 sm:pt-24">
             <p className="text-[15px] font-medium text-fg-subtle">Terms</p>

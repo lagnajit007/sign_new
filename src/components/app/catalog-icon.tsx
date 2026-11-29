@@ -31,7 +31,7 @@ export function CatalogIcon({ catalogKey, muted = false, className }: { catalogK
       aria-hidden
       className={cn(
         "grid size-8 shrink-0 place-items-center rounded-lg border border-line",
-        muted ? "bg-canvas text-fg-subtle" : "bg-subtle text-fg-muted",
+        muted ? "bg-canvas text-fg-subtle" : "border-brand/15 bg-brand-tint text-brand",
         className,
       )}
     >

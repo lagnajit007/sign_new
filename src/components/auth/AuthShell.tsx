@@ -64,8 +64,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             />
           )}
           <Link href="/" className="relative flex w-fit items-center gap-2 rounded-lg" aria-label="Sanjog home">
-            <Image src="/S-logo.svg" alt="" width={22} height={22} className="invert" />
-            <span className="text-[15px] font-medium text-white">Sanjog</span>
+            <Image src="/brand/sanjog-logo-darkmode.svg" alt="" width={318} height={115} priority className="h-[26px] w-auto" />
           </Link>
 
           <div className="relative flex flex-1 items-center justify-center py-10">
@@ -84,8 +83,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
         <main className="flex flex-col items-center justify-center gap-8 px-1 py-8 sm:px-8">
           <Link href="/" className="flex w-fit items-center gap-2 self-center rounded-lg lg:hidden" aria-label="Sanjog home">
-            <Image src="/S-logo.svg" alt="" width={22} height={22} />
-            <span className="text-[15px] font-medium text-fg">Sanjog</span>
+            <Image src="/brand/sanjog-logo-lightmode.svg" alt="" width={318} height={115} className="h-[26px] w-auto" />
           </Link>
           {children}
         </main>

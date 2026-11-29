@@ -28,8 +28,8 @@ import {
   type DashboardShellNavSection,
 } from "@/components/block/dashboard-shell";
 import { useApi } from "@/hooks/use-api";
-import { ProgressBar } from "@/components/app/primitives";
 import { Flame } from "@/components/art/flame";
+import { cn } from "@/lib/utils";
 
 const NAVIGATION: DashboardShellNavSection[] = [
   {
@@ -105,25 +105,44 @@ function ThemeToggle() {
   );
 }
 
+/**
+ * Level and streak, in the sidebar footer: a warm yellow card (streak is the one warm accent in the app) with
+ * a red-to-orange XP bar. Hovering or focusing it sweeps a band of light across and stokes the flame
+ * (globals.css, .sj-streak-card). A zero-day streak gets a paler card and a grey flame.
+ */
 function LevelCard({ me, failed }: { me: Me | null; failed: boolean }) {
   if (failed && !me) return null;
-  if (!me) return <div className="h-[74px] animate-pulse rounded-lg bg-(--obsidian-dashboard-shell-muted)" />;
+  if (!me) return <div className="h-[86px] animate-pulse rounded-xl bg-(--obsidian-dashboard-shell-muted)" />;
   const span = Math.max(1, me.nextLevelXp - me.levelFloorXp);
-  const pct = ((me.xp - me.levelFloorXp) / span) * 100;
+  const pct = Math.min(100, Math.max(0, ((me.xp - me.levelFloorXp) / span) * 100));
+  const cold = me.streakDays === 0;
+  const days = `${me.streakDays} day${me.streakDays === 1 ? "" : "s"}`;
   return (
     <Link
       href="/dashboard/progress"
-      className="block rounded-lg border border-(--obsidian-dashboard-shell-border) p-3 text-[12px] transition-colors hover:bg-(--obsidian-dashboard-shell-hover)"
+      aria-label={`Level ${me.level}, ${days} streak, ${me.xp.toLocaleString()} of ${me.nextLevelXp.toLocaleString()} XP. Open progress`}
+      className={cn("sj-streak-card relative block overflow-hidden rounded-xl p-3.5 text-[12px]", cold && "sj-streak-card--cold")}
     >
-      <div className="flex items-center justify-between">
-        <span className="font-medium text-(--obsidian-dashboard-shell-foreground)">Level {me.level}</span>
-        <span className="flex items-center gap-1 text-(--obsidian-dashboard-shell-text-muted)">
-          <Flame size={11} animated={me.streakDays > 0} dim={me.streakDays === 0} />
-          {me.streakDays} day{me.streakDays === 1 ? "" : "s"}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[14px] font-semibold tracking-[-0.01em] text-[#1c1a12]">Level {me.level}</span>
+        <span className="flex items-center gap-1 text-[13px] text-[#4a4330]">
+          <span className="sj-streak-flame">
+            <Flame size={13} animated={!cold} dim={cold} />
+          </span>
+          {days}
         </span>
       </div>
-      <ProgressBar value={pct} className="mt-2" label="Progress to next level" />
-      <div className="mt-1.5 tabular-nums text-(--obsidian-dashboard-shell-text-subtle)">
+      <div
+        role="progressbar"
+        aria-label="Progress to next level"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pct)}
+        className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/75 shadow-[inset_0_0_0_1px_rgb(180_130_0/0.15)]"
+      >
+        <div className="sj-streak-fill h-full rounded-full" style={{ width: `${Math.max(pct, 4)}%` }} />
+      </div>
+      <div className="mt-2 font-medium tabular-nums text-[#9c330a]">
         {me.xp.toLocaleString()} / {me.nextLevelXp.toLocaleString()} XP
       </div>
     </Link>
@@ -167,13 +186,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     () => ({
       name: "Sanjog",
       logo: <Image src="/S-logo.svg" alt="" width={20} height={20} className="size-5 dark:invert" />,
+      wordmark: (
+        <>
+          <Image src="/brand/sanjog-logo-lightmode.svg" alt="" width={318} height={115} priority className="h-[22px] w-auto dark:hidden" />
+          <Image src="/brand/sanjog-logo-darkmode.svg" alt="" width={318} height={115} priority className="hidden h-[22px] w-auto dark:block" />
+        </>
+      ),
     }),
     [],
   );
 
   return (
     <MotionConfig reducedMotion={prefs.data?.reducedMotion ? "always" : "user"}>
-      <div data-surface="app" className="h-dvh bg-canvas">
+      <div data-surface="app" data-reduced-motion={prefs.data?.reducedMotion ? "" : undefined} className="h-dvh bg-canvas">
         <DashboardShell
           brand={brand}
           navigation={NAVIGATION}
