@@ -167,6 +167,10 @@ The app is deployed on Vercel with a Supabase database and Clerk for auth. Verce
 | `npm run export:model` | Re-export the model after retraining (requires Python and `backend/requirements.txt`) |
 | `npm run clean` | Remove `.next` and `node_modules` |
 
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup and checks, and [SECURITY.md](./SECURITY.md) to report a vulnerability privately.
+
 ## License
 
-MIT
+[MIT](./LICENSE)

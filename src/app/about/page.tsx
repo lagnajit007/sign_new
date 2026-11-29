@@ -49,13 +49,16 @@ function LinkedInBadge() {
 function TeamCard({ member, wide }: { member: (typeof TEAM)[number]; wide: boolean }) {
   return (
     <li className={wide ? "sm:col-span-3" : "sm:col-span-2"}>
-      <article className="relative h-72 overflow-hidden rounded-[var(--mk-r-4)] bg-[var(--mk-tile)] sm:h-80">
+      <article className="relative h-64 overflow-hidden rounded-[var(--mk-r-4)] bg-[var(--mk-tile)] sm:h-72">
         <Image
           src={member.photo}
           alt={`Portrait of ${member.name}`}
           width={128}
           height={128}
-          className="absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_62%,transparent_96%)]"
+          // The source files are 128 px: serve them untouched (no re-encode) and keep them near
+          // their real size so they stay sharp. Larger originals can raise the cap.
+          unoptimized
+          className="absolute bottom-[68px] left-1/2 h-auto w-[min(176px,62%)] max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_70%,transparent_100%)]"
         />
         {/* Keeps the name readable where it overlaps the portrait. */}
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[var(--mk-tile)] to-transparent" />
