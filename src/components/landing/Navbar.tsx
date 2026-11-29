@@ -50,7 +50,7 @@ export default function Navbar() {
           <Link href="/sign-in" className="rounded-lg px-3 py-1.5 text-sm font-medium text-fg-muted transition-colors hover:text-fg">
             Sign in
           </Link>
-          <Link href="/sign-up" className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-medium text-brand-fg transition-colors hover:bg-brand-hover">
+          <Link href="/sign-up" className="sj-btn-gradient rounded-lg px-3.5 py-1.5 text-sm font-medium">
             Start free
           </Link>
         </div>
@@ -79,7 +79,7 @@ export default function Navbar() {
             <Link href="/sign-in" className="rounded-lg border border-line px-3 py-2 text-center text-sm font-medium text-fg">
               Sign in
             </Link>
-            <Link href="/sign-up" className="rounded-lg bg-brand px-3 py-2 text-center text-sm font-medium text-brand-fg">
+            <Link href="/sign-up" className="sj-btn-gradient rounded-lg px-3 py-2 text-center text-sm font-medium">
               Start free
             </Link>
           </div>

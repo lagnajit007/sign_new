@@ -68,7 +68,7 @@ export default function FinalCTA() {
         <div className="relative mt-9 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/sign-up"
-            className="group inline-flex h-11 items-center gap-2 rounded-lg bg-white pl-5 pr-[1.125rem] text-[15px] font-medium text-zinc-950 transition-[background-color,transform] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-zinc-200 focus-visible:outline-violet-300 active:scale-[0.98] active:duration-100"
+            className="sj-btn-gradient group inline-flex h-11 items-center gap-2 rounded-lg pl-5 pr-[1.125rem] text-[15px] font-medium focus-visible:outline-violet-300"
           >
             Start practising free <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
           </Link>

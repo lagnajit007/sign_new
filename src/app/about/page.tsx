@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Linkedin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
 import FinalCTA from "@/components/landing/FinalCTA";
@@ -23,39 +23,54 @@ const STORY = [
   { year: "Next", title: "What's coming", body: "More signs beyond the alphabet and numbers, words and phrases, and better recognition in difficult lighting." },
 ];
 
-/** The people behind Sanjog. Add each LinkedIn URL to `linkedin` and the icon becomes a link. */
+/** The people behind Sanjog. Leave `linkedin` empty for anyone without a profile and the badge is not shown. */
 const TEAM: { name: string; photo: string; linkedin: string }[] = [
-  { name: "Lagnajit Ghosh", photo: "/team/lagnajit-ghosh.png", linkedin: "" },
-  { name: "Souvik Paul", photo: "/team/souvik-paul.png", linkedin: "" },
-  { name: "Ranjan Mukherjee", photo: "/team/ranjan-mukherjee.png", linkedin: "" },
-  { name: "Gaurav Kumar", photo: "/team/gaurav-kumar.png", linkedin: "" },
+  { name: "Lagnajit Ghosh", photo: "/team/lagnajit-ghosh.png", linkedin: "https://www.linkedin.com/in/lagnajit7781/" },
+  { name: "Souvik Paul", photo: "/team/souvik-paul.png", linkedin: "https://www.linkedin.com/in/spaul001/" },
+  { name: "Ranjan Mukherjee", photo: "/team/ranjan-mukherjee.png", linkedin: "https://www.linkedin.com/in/ranjan-mukherjee-4b5355254/" },
+  { name: "Gaurav Kumar", photo: "/team/gaurav-kumar.png", linkedin: "https://www.linkedin.com/in/gaurav-kumar-199893227/" },
   { name: "Pankaj Paul", photo: "/team/pankaj-paul.png", linkedin: "" },
 ];
 
-/** One bento tile per person: portrait on the home page's tile, name below, LinkedIn in the corner. */
+/** LinkedIn's own mark: the blue rounded square with "in" knocked out, on white so the letters read. */
+function LinkedInBadge() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="size-full">
+      <rect x="1" y="1" width="22" height="22" rx="4" fill="#fff" />
+      <path
+        fill="#0A66C2"
+        d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"
+      />
+    </svg>
+  );
+}
+
+/** One bento tile per person: a large portrait rising from the foot of the card, name bottom-left, LinkedIn bottom-right. */
 function TeamCard({ member, wide }: { member: (typeof TEAM)[number]; wide: boolean }) {
   return (
     <li className={wide ? "sm:col-span-3" : "sm:col-span-2"}>
-      <article className="relative flex h-full flex-col overflow-hidden rounded-[var(--mk-r-4)] bg-[var(--mk-tile)]">
-        <div className={`grid place-items-center ${wide ? "h-56" : "h-48"}`}>
-          <Image src={member.photo} alt={`Portrait of ${member.name}`} width={112} height={112} className="size-28" />
-        </div>
-        <div className="flex items-center justify-between gap-3 px-6 pb-6 sm:px-7 sm:pb-7">
-          <p className="text-[17px] font-medium text-fg">{member.name}</p>
-          {member.linkedin ? (
+      <article className="relative h-72 overflow-hidden rounded-[var(--mk-r-4)] bg-[var(--mk-tile)] sm:h-80">
+        <Image
+          src={member.photo}
+          alt={`Portrait of ${member.name}`}
+          width={128}
+          height={128}
+          className="absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_62%,transparent_96%)]"
+        />
+        {/* Keeps the name readable where it overlaps the portrait. */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[var(--mk-tile)] to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-6 sm:p-7">
+          <p className="text-[20px] font-medium tracking-[-0.01em] text-fg">{member.name}</p>
+          {member.linkedin && (
             <a
               href={member.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${member.name} on LinkedIn`}
-              className="grid size-9 shrink-0 place-items-center rounded-[var(--mk-r-2)] bg-white text-fg-muted shadow-[var(--mk-shadow-window)] transition-colors hover:text-fg"
+              className="block size-10 shrink-0 rounded-[9px] shadow-[0_6px_16px_-8px_rgb(10_102_194/0.6)] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A66C2]"
             >
-              <Linkedin className="size-4" strokeWidth={1.75} aria-hidden />
+              <LinkedInBadge />
             </a>
-          ) : (
-            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[var(--mk-r-2)] bg-white text-fg-subtle/60 shadow-[var(--mk-shadow-window)]">
-              <Linkedin className="size-4" strokeWidth={1.75} />
-            </span>
           )}
         </div>
       </article>
@@ -91,7 +106,7 @@ export default function AboutPage() {
           <div className="px-3 pb-3 sm:px-4 sm:pb-4">
             <div
               className="grid h-[340px] animate-sj-enter place-items-center overflow-hidden rounded-[var(--mk-r-5)] [animation-delay:160ms] sm:h-[clamp(380px,40vw,480px)]"
-              style={{ background: "var(--mk-plate-mist)" }}
+              style={{ background: "var(--mk-plate-mesh)" }}
             >
               <AboutHand sign="B" className="h-[78%] w-auto" />
             </div>

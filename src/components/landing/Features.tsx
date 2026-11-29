@@ -69,9 +69,9 @@ export function FeedbackDemo() {
     <div
       ref={root}
       aria-hidden
-      className="absolute inset-x-7 bottom-0 top-7 overflow-hidden rounded-t-[var(--mk-r-3)] bg-[#0d0d10] shadow-[var(--mk-shadow-window)] sm:inset-x-10 sm:top-10"
+      className="absolute inset-x-7 bottom-0 top-7 overflow-hidden rounded-t-[var(--mk-r-3)] bg-[#121019] shadow-[var(--mk-shadow-window)] sm:inset-x-10 sm:top-10"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_50%_42%,rgb(255_255_255/0.07),transparent_70%)]" />
+      <div aria-hidden className="absolute inset-0" style={{ background: "var(--mk-camera)" }} />
       <svg viewBox="0 0 100 100" className="absolute inset-x-0 top-[6%] mx-auto h-[62%] w-auto">
         {BONES.map(([a, b], k) => (
           <motion.line
@@ -83,9 +83,9 @@ export function FeedbackDemo() {
             initial={false}
             animate={{ pathLength: on || reduce ? 1 : 0, opacity: on || reduce ? 1 : 0 }}
             transition={{ pathLength: { duration: 0.5, delay: on ? 0.45 + k * 0.018 : 0, ease: EASE_OUT }, opacity: { duration: 0.25, delay: on ? 0.4 : 0 } }}
-            stroke={ok ? "rgb(110 231 183 / 0.85)" : "rgb(167 139 250 / 0.85)"}
+            stroke={ok ? "rgb(110 231 183 / 0.7)" : "rgb(196 181 253 / 0.6)"}
             style={{ transition: "stroke 400ms" }}
-            strokeWidth={0.8}
+            strokeWidth={0.55}
             strokeLinecap="round"
           />
         ))}
@@ -94,11 +94,11 @@ export function FeedbackDemo() {
             key={k}
             cx={x}
             cy={y}
-            r={k === 0 ? 1.6 : 1.25}
+            r={k === 8 ? 1.7 : k === 0 ? 1.4 : 1.05}
             initial={false}
             animate={{ opacity: on || reduce ? 1 : 0, scale: on || reduce ? 1 : 0.4 }}
             transition={{ opacity: { duration: 0.25, delay: on ? DELAY[k] : 0 }, scale: { ...SPRING, delay: on ? DELAY[k] : 0 } }}
-            fill={ok ? "#d1fae5" : "#ede9fe"}
+            fill={ok ? "#d1fae5" : k === 8 ? "#a78bfa" : "#e4dcff"}
             style={{ transition: "fill 400ms", transformBox: "fill-box", transformOrigin: "center" }}
           />
         ))}
@@ -107,7 +107,7 @@ export function FeedbackDemo() {
       <motion.div
         layout={!reduce}
         transition={SPRING}
-        className="flex h-10 items-center gap-3 rounded-full bg-white px-4 text-[14px] shadow-[0_8px_24px_-8px_rgb(0_0_0/0.6)]"
+        className="flex h-10 items-center gap-3 rounded-full bg-white/92 px-4 text-[14px] shadow-[0_0_0_1px_rgb(255_255_255/0.5),0_12px_32px_-12px_rgb(10_6_30/0.7)] backdrop-blur-md"
       >
         <BlurSwap swapKey={read ? "read" : "wait"} className="gap-3">
           {read ? (
@@ -149,18 +149,19 @@ function StreakObject() {
         {WEEK.map((d, i) => {
           const done = i < 4;
           const today = i === 4;
+          const lit = done || today;
           return (
-            <span key={i} className="relative grid size-7 place-items-center">
-              <span className={cn("absolute inset-0 rounded-full", done ? "bg-zinc-800" : "bg-white shadow-[inset_0_0_0_1px_var(--sj-line)]")} />
-              {today && (
+            <span key={i} className="relative grid size-8 place-items-center">
+              <span className="absolute inset-0 rounded-full bg-white shadow-[inset_0_0_0_1px_var(--sj-line)]" />
+              {lit && (
                 <motion.span
-                  className="absolute inset-0 rounded-full bg-brand"
-                  initial={reduce ? false : { scale: 0 }}
-                  animate={{ scale: inView || reduce ? 1 : 0 }}
-                  transition={{ ...SPRING, stiffness: 300, damping: 18, delay: 0.5 }}
+                  className={cn("absolute inset-0 rounded-full", today ? "bg-[#5b35f0] shadow-[0_6px_14px_-6px_rgb(91_53_240/0.6)]" : "bg-[#e9e3ff]")}
+                  initial={reduce ? false : { scale: 0.4, opacity: 0 }}
+                  animate={inView || reduce ? { scale: 1, opacity: 1 } : { scale: 0.4, opacity: 0 }}
+                  transition={{ ...SPRING, stiffness: 320, damping: 22, delay: 0.25 + i * 0.12 }}
                 />
               )}
-              <span className={cn("relative text-[11px] font-medium", done || today ? "text-white" : "text-fg-subtle")}>{d}</span>
+              <span className={cn("relative text-[11px] font-medium", today ? "text-white" : done ? "text-[#5b35f0]" : "text-fg-subtle")}>{d}</span>
             </span>
           );
         })}
@@ -180,7 +181,7 @@ function PrivacyDiagram() {
       </li>
       <li className="flex flex-1 flex-row items-center gap-3 px-5 text-[12px] text-fg-subtle sm:flex-col sm:gap-0 sm:px-3">
         <span className="order-2 tabular-nums sm:order-none sm:mb-1.5">42 numbers</span>
-        <span aria-hidden className="relative h-6 w-px bg-line-strong sm:h-px sm:w-full">
+        <span aria-hidden className="relative h-6 w-px border-l border-dashed border-[#c9bcff] sm:h-px sm:w-full sm:border-l-0 sm:border-t">
           {/* One dot travels once: the only thing that leaves the device. */}
           <motion.span
             className="absolute left-[-3px] top-[-3px] size-[7px] rounded-full bg-brand max-sm:left-[-3px] sm:top-[-3px]"
@@ -198,12 +199,30 @@ function PrivacyDiagram() {
   );
 }
 
+const CHIPS = ["A", "B", "C", "L", "Y", "1", "2", "9"];
+
 function StatRoll() {
   const [ref, inView] = useInViewOnce<HTMLDivElement>();
+  const reduce = useReducedMotion();
   return (
-    <div ref={ref} className="flex items-baseline whitespace-nowrap text-[104px] font-semibold leading-none tracking-[-0.05em] text-fg">
-      <RollingNumber value="36" play={inView} delay={0.2} />
-      <span className="ml-3 text-[22px] font-medium tracking-[-0.01em] text-fg-subtle">signs</span>
+    <div ref={ref} className="flex flex-col gap-4">
+      <div className="flex items-baseline whitespace-nowrap text-[104px] font-semibold leading-none tracking-[-0.05em] text-fg">
+        <RollingNumber value="36" play={inView} delay={0.2} />
+        <span className="ml-3 text-[22px] font-medium tracking-[-0.01em] text-fg-subtle">signs</span>
+      </div>
+      <div className="flex gap-1.5" aria-hidden>
+        {CHIPS.map((c, i) => (
+          <motion.span
+            key={c}
+            className="grid size-7 place-items-center rounded-[7px] bg-white text-[12px] font-medium text-fg-muted shadow-[0_0_0_1px_rgb(21_23_28/0.06)]"
+            initial={reduce ? false : { opacity: 0, y: 4 }}
+            animate={inView || reduce ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.4, delay: 0.6 + i * 0.05, ease: EASE_OUT }}
+          >
+            {c}
+          </motion.span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -257,12 +276,18 @@ export default function Features({ leaders }: { leaders: LandingPreview["leaders
           >
             {leaders && leaders.length > 0 ? (
               <ol className="w-full rounded-[var(--mk-r-3)] bg-white px-4 py-2 shadow-[var(--mk-shadow-window)]" aria-hidden>
-                {leaders.slice(0, 3).map((u, i) => (
-                  <li key={u.id} className="flex items-center gap-3 py-2 text-[14px]">
-                    <span className="w-3 text-fg-subtle tabular-nums">{i + 1}</span>
-                    <Avatar name={u.name} avatarId={u.avatarId} size={24} />
-                    <span className="min-w-0 flex-1 truncate text-fg">{u.name.split(" ")[0]}</span>
-                    <span className="text-fg-muted tabular-nums">{u.xp.toLocaleString("en-US")}</span>
+                {leaders.slice(0, 3).map((u, i, top) => (
+                  <li key={u.id} className="py-2 text-[14px]">
+                    <div className="flex items-center gap-3">
+                      <span className="w-3 text-fg-subtle tabular-nums">{i + 1}</span>
+                      <Avatar name={u.name} avatarId={u.avatarId} size={24} />
+                      <span className="min-w-0 flex-1 truncate text-fg">{u.name.split(" ")[0]}</span>
+                      <span className="text-fg-muted tabular-nums">{u.xp.toLocaleString("en-US")}</span>
+                    </div>
+                    {/* XP relative to first place: one thin bar per row, the leader in violet. */}
+                    <div className="ml-[52px] mt-1.5 h-1 overflow-hidden rounded-full bg-[#f1eff6]">
+                      <div className={i === 0 ? "h-full rounded-full bg-[#7c5cff]" : "h-full rounded-full bg-[#d6ccff]"} style={{ width: `${Math.round((u.xp / top[0].xp) * 100)}%` }} />
+                    </div>
                   </li>
                 ))}
               </ol>

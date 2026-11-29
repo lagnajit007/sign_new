@@ -36,7 +36,7 @@ export default async function PublicProfilePage({ params }: Params) {
           <Image src="/S-logo.svg" alt="" width={20} height={20} />
           <span className="text-[15px] font-medium">Sanjog</span>
         </Link>
-        <Link href="/sign-up" className="h-9 rounded-lg bg-brand px-4 text-sm font-medium leading-9 text-brand-fg transition-colors hover:bg-brand-hover">
+        <Link href="/sign-up" className="sj-btn-gradient h-9 rounded-lg px-4 text-sm font-medium leading-9">
           Start practising free
         </Link>
       </header>

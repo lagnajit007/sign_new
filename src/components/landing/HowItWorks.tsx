@@ -35,10 +35,15 @@ const STEPS = [
     title: "Turn on your camera",
     body: "Nothing is recorded. Tracking runs in your browser.",
     visual: (
-      <span className="inline-flex h-10 items-center gap-2.5 rounded-full bg-white px-4 text-[14px] text-fg shadow-[var(--mk-shadow-window)]">
-        <Video className="size-4 text-fg-subtle" aria-hidden />
-        Camera on
-        <span className="size-1.5 rounded-full bg-emerald-500" />
+      <span className="flex w-[220px] items-center gap-3 rounded-[14px] bg-white p-3 pr-4 shadow-[var(--mk-shadow-window)]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-[10px]" style={{ background: "var(--mk-camera)" }}>
+          <Video className="size-4 text-[#c4b5fd]" strokeWidth={1.75} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14px] font-medium text-fg">Camera on</span>
+          <span className="block text-[12px] text-fg-subtle">Stays on this device</span>
+        </span>
+        <span className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgb(16_185_129/0.15)]" />
       </span>
     ),
   },
@@ -46,8 +51,8 @@ const STEPS = [
     title: "Make the sign",
     body: "Copy the handshape. Sanjog finds 21 points on your hand.",
     visual: (
-      <span className="grid size-[104px] place-items-center rounded-[18px] bg-[#0d0d10] shadow-[var(--mk-shadow-window)]">
-        <HandMesh sign="B" className="h-[78%] w-auto text-[#a78bfa]" />
+      <span className="grid size-[112px] place-items-center rounded-[18px] shadow-[var(--mk-shadow-window)]" style={{ background: "var(--mk-camera)" }}>
+        <HandMesh sign="B" className="h-[76%] w-auto text-[#c4b5fd]" />
       </span>
     ),
   },
@@ -77,7 +82,7 @@ export default function HowItWorks() {
                 {s.visual}
               </div>
               <div className="flex gap-4 border-t border-[var(--mk-rule)] px-7 py-7 sm:px-8">
-                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-white text-[12px] font-medium text-fg-muted shadow-[inset_0_0_0_1px_var(--sj-line-strong)] tabular-nums">
+                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[#efeaff] text-[12px] font-medium text-[#5b35f0] tabular-nums">
                   {i + 1}
                 </span>
                 <div>

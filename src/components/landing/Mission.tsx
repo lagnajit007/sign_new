@@ -3,16 +3,19 @@ import { ArrowRight } from "lucide-react";
 import { BASE, BONES, POSES } from "@/components/art/hand-poses";
 import { Reveal } from "./reveal";
 
+// Outer finger joints and tips carry the soft violet; the palm stays grey (as on the About page).
+const OUTER = new Set([3, 4, 7, 8, 11, 12, 15, 16, 19, 20]);
+
 /** A quiet landmark field: the 21 points in hairline grey, one violet fingertip. Static on purpose. */
 function LandmarkField() {
   const pts = [...BASE, ...POSES.B];
   return (
     <svg viewBox="0 0 100 100" aria-hidden className="h-full w-auto">
       {BONES.map(([a, b], k) => (
-        <line key={k} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} stroke="#d4d4d8" strokeWidth={0.35} strokeLinecap="round" />
+        <line key={k} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} stroke={OUTER.has(b) ? "#cdbfff" : "#dcd9e4"} strokeWidth={0.4} strokeLinecap="round" />
       ))}
       {pts.map(([x, y], k) => (
-        <circle key={k} cx={x} cy={y} r={k === 12 ? 1.3 : 0.9} fill={k === 12 ? "#7c5cff" : "#a1a1aa"} />
+        <circle key={k} cx={x} cy={y} r={k === 12 ? 1.35 : 0.85} fill={k === 12 ? "#7c5cff" : OUTER.has(k) ? "#b8a8f5" : "#b4b1c0"} />
       ))}
     </svg>
   );

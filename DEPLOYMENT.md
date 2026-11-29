@@ -8,7 +8,7 @@ Sanjog runs on three free services:
 | Database | **Supabase** Free | Pauses after ~7 days without traffic; resume it from the dashboard |
 | Auth | **Clerk** Free | Webhook keeps the `User` table in sync |
 
-How a lesson works: the browser tracks the hand with TF.js and turns 21 landmarks into 42 numbers. The trained sign model (`src/lib/recognizer`, exported from `backend/models/model.p`) runs right in the browser for instant feedback. When a sign is completed, the browser sends those 42 numbers to `/api/attempts`, which runs the same model on the server, then saves the attempt and awards XP. The client never sends a verdict, so XP can't be faked. Video never leaves the browser, and there is no separate recognition server to host.
+How a lesson works: the browser tracks the hand with MediaPipe Hand Landmarker and turns 21 landmarks into 42 numbers. The trained sign model (`src/lib/recognizer`, exported from `backend/models/model.p`) runs right in the browser for instant feedback. When a sign is completed, the browser sends those 42 numbers to `/api/attempts`, which runs the same model on the server, then saves the attempt and awards XP. The client never sends a verdict, so XP can't be faked. Video never leaves the browser, and there is no separate recognition server to host.
 
 ---
 
